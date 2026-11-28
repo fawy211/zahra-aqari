@@ -44,11 +44,36 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
 
     final rows = await _supabase
         .from('workspace_members')
-        .select('user_id, role, status, permissions')
+        .select('user_id, role, status, permissions, created_at')
         .eq('workspace_id', workspaceId)
         .order('created_at', ascending: true);
 
-    return List<Map<String, dynamic>>.from(rows);
+    final members = List<Map<String, dynamic>>.from(rows);
+    final userIds = members
+        .map((member) => member['user_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    if (userIds.isEmpty) return members;
+
+    final profiles = await _supabase
+        .from('profiles_public')
+        .select('id, name, avatar_path')
+        .inFilter('id', userIds);
+    final profilesById = {
+      for (final profile in profiles)
+        profile['id'].toString(): profile,
+    };
+
+    return members.map((member) {
+      final profile = profilesById[member['user_id']?.toString()];
+      return {
+        ...member,
+        'display_name': profile?['name'],
+        'avatar_path': profile?['avatar_path'],
+      };
+    }).toList();
   }
 
   Future<List<Map<String, dynamic>>> _loadInvitations() async {
@@ -292,8 +317,14 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                         : status == 'pending'
                             ? 'في انتظار التفعيل'
                             : status;
-                    final permissions =
-                        member['permissions'] as Map<String, dynamic>? ?? {};
+                    final rawPermissions = member['permissions'];
+                    final permissions = rawPermissions is Map
+                        ? Map<String, dynamic>.from(rawPermissions)
+                        : <String, dynamic>{};
+                    final displayName =
+                        member['display_name']?.toString().trim() ?? '';
+                    final avatarPath =
+                        member['avatar_path']?.toString() ?? '';
                     final canAdd = permissions['can_add_properties'] == true;
                     final canReply =
                         permissions['can_reply_to_messages'] == true;
@@ -311,12 +342,24 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.person_outline,
-                                  color: Color(0xFF003366)),
+                              CircleAvatar(
+                                radius: 16,
+                                backgroundColor:
+                                    const Color(0xFF003366).withOpacity(0.08),
+                                backgroundImage: avatarPath.isNotEmpty
+                                    ? NetworkImage(avatarPath)
+                                    : null,
+                                child: avatarPath.isEmpty
+                                    ? const Icon(Icons.person_outline,
+                                        size: 18, color: Color(0xFF003366))
+                                    : null,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  roleLabel,
+                                  displayName.isNotEmpty
+                                      ? displayName
+                                      : roleLabel,
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w600),
                                 ),
@@ -335,7 +378,7 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            userId,
+                            displayName.isNotEmpty ? roleLabel : userId,
                             style: const TextStyle(
                                 fontSize: 11, color: Colors.black45),
                           ),
