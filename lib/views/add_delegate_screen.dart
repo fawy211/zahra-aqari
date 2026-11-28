@@ -324,7 +324,14 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                     final displayName =
                         member['display_name']?.toString().trim() ?? '';
                     final avatarPath =
-                        member['avatar_path']?.toString() ?? '';
+                        member['avatar_path']?.toString().trim() ?? '';
+                    // avatar_path may be a private Storage object path, not a
+                    // directly accessible URL. Only pass absolute URLs to
+                    // NetworkImage; private paths fall back to the default icon.
+                    final avatarUrl = avatarPath.startsWith('https://') ||
+                            avatarPath.startsWith('http://')
+                        ? avatarPath
+                        : null;
                     final canAdd = permissions['can_add_properties'] == true;
                     final canReply =
                         permissions['can_reply_to_messages'] == true;
@@ -346,10 +353,10 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                                 radius: 16,
                                 backgroundColor:
                                     const Color(0xFF003366).withOpacity(0.08),
-                                backgroundImage: avatarPath.isNotEmpty
-                                    ? NetworkImage(avatarPath)
+                                backgroundImage: avatarUrl != null
+                                    ? NetworkImage(avatarUrl)
                                     : null,
-                                child: avatarPath.isEmpty
+                                child: avatarUrl == null
                                     ? const Icon(Icons.person_outline,
                                         size: 18, color: Color(0xFF003366))
                                     : null,
