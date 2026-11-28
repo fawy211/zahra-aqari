@@ -10,6 +10,40 @@ class CompanyDashboardView extends StatelessWidget {
     final SupabaseClient supabase = Supabase.instance.client;
     final String currentUserId = supabase.auth.currentUser?.id ?? '';
 
+    if (currentUserId.isEmpty) {
+      return Scaffold(
+        backgroundColor: Colors.grey[50],
+        appBar: AppBar(
+          title: const Text(
+            "لوحة تحكم الشركة",
+            style: TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          backgroundColor: const Color(0xFF003366),
+          elevation: 0,
+          centerTitle: true,
+          iconTheme: const IconThemeData(color: Colors.white),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_outline, size: 52, color: Color(0xFF003366)),
+                SizedBox(height: 12),
+                Text(
+                  "يرجى تسجيل الدخول لعرض لوحة تحكم الشركة",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
@@ -40,7 +74,7 @@ class CompanyDashboardView extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Text(
-                  "حدث خطأ أثناء تحميل البيانات:\n${snapshot.error}",
+                  "تعذر تحميل بيانات الشركة حالياً. يرجى المحاولة مرة أخرى.",
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
