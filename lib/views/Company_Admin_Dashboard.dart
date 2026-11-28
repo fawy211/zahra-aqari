@@ -175,7 +175,9 @@ class CompanyAdminDashboard extends StatelessWidget {
                 }
                 final members = membersSnapshot.data ?? [];
                 final delegatesCount =
-                    members.where((member) => member['role'] != 'owner').length;
+                    members.where((member) =>
+                        member['role'] != 'owner' &&
+                        member['status'] == 'active').length;
                 return _statsContainer(propertiesCount, delegatesCount);
               },
             );
