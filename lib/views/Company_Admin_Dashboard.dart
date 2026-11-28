@@ -5,10 +5,38 @@ import 'package:aqari_app/views/add_delegate_screen.dart';
 import 'package:aqari_app/views/chat_list_screen.dart';
 import 'package:aqari_app/views/subscription_screen.dart';
 
-class CompanyAdminDashboard extends StatelessWidget {
+class CompanyAdminDashboard extends StatefulWidget {
   final String companyId;
 
   const CompanyAdminDashboard({super.key, required this.companyId});
+
+  @override
+  State<CompanyAdminDashboard> createState() => _CompanyAdminDashboardState();
+}
+
+class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
+  late final Future<List<Map<String, dynamic>>> _propertiesFuture;
+  late final Future<Map<String, dynamic>?> _workspaceFuture;
+  Stream<List<Map<String, dynamic>>>? _membersStream;
+  String? _membersWorkspaceId;
+
+  String get companyId => widget.companyId;
+
+  @override
+  void initState() {
+    super.initState();
+    final supabase = Supabase.instance.client;
+    _propertiesFuture = supabase
+        .from('properties')
+        .select('id')
+        .contains('metadata', {'company_id': companyId});
+    _workspaceFuture = supabase
+        .from('workspaces')
+        .select('id')
+        .eq('company_id', companyId)
+        .eq('workspace_type', 'company')
+        .maybeSingle();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,24 +163,14 @@ class CompanyAdminDashboard extends StatelessWidget {
     }
 
     return FutureBuilder<List<Map<String, dynamic>>>(
-      future: supabase
-          .from('properties')
-          .select('id')
-          // Include properties added by company delegates as well as the owner.
-          // Supabase RLS remains responsible for deciding which rows are visible.
-          .contains('metadata', {'company_id': companyId}),
+      future: _propertiesFuture,
       builder: (context, propertySnapshot) {
         final propertiesCount = propertySnapshot.hasError
             ? -1
             : propertySnapshot.data?.length ?? -1;
 
         return FutureBuilder<Map<String, dynamic>?>(
-          future: supabase
-              .from('workspaces')
-              .select('id')
-              .eq('company_id', companyId)
-              .eq('workspace_type', 'company')
-              .maybeSingle(),
+          future: _workspaceFuture,
           builder: (context, workspaceSnapshot) {
             final workspaceId =
                 workspaceSnapshot.data?['id']?.toString();
@@ -164,11 +182,16 @@ class CompanyAdminDashboard extends StatelessWidget {
               return _statsContainer(propertiesCount, 0);
             }
 
-            return StreamBuilder<List<Map<String, dynamic>>>(
-              stream: supabase
+            if (_membersWorkspaceId != workspaceId || _membersStream == null) {
+              _membersWorkspaceId = workspaceId;
+              _membersStream = supabase
                   .from('workspace_members')
                   .stream(primaryKey: ['workspace_id', 'user_id'])
-                  .eq('workspace_id', workspaceId),
+                  .eq('workspace_id', workspaceId);
+            }
+
+            return StreamBuilder<List<Map<String, dynamic>>>(
+              stream: _membersStream,
               builder: (context, membersSnapshot) {
                 if (membersSnapshot.hasError) {
                   return _statsContainer(propertiesCount, -1);
