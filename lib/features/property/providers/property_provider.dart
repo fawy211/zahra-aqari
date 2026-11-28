@@ -113,6 +113,45 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
         return false;
       }
 
+      // عقارات الشركة لا تُضاف لمجرد تمرير companyId من الواجهة:
+      // يجب أن يكون المستخدم عضواً في مساحة عمل الشركة وممنوحاً صلاحية الإضافة.
+      final companyId = property.companyId?.trim();
+      if (companyId != null && companyId.isNotEmpty) {
+        final workspace = await supabase
+            .from('workspaces')
+            .select('id')
+            .eq('company_id', companyId)
+            .eq('workspace_type', 'company')
+            .maybeSingle();
+
+        if (workspace == null) {
+          throw Exception('لم يتم العثور على مساحة عمل الشركة');
+        }
+
+        final membership = await supabase
+            .from('workspace_members')
+            .select('role, permissions')
+            .eq('workspace_id', workspace['id'])
+            .eq('user_id', authUser.id)
+            .maybeSingle();
+
+        if (membership == null) {
+          throw Exception('ليس لديك عضوية في مساحة عمل هذه الشركة');
+        }
+
+        final role = membership['role']?.toString().toLowerCase();
+        final rawPermissions = membership['permissions'];
+        final permissions = rawPermissions is Map
+            ? Map<String, dynamic>.from(rawPermissions)
+            : <String, dynamic>{};
+        final canAddProperties = role == 'owner' ||
+            permissions['can_add_properties'] == true;
+
+        if (!canAddProperties) {
+          throw Exception('ليس لديك صلاحية إضافة عقارات باسم الشركة');
+        }
+      }
+
       final userFolder = authUser.id;
       List<String> uploadedImageUrls = [];
       String uploadedVideoUrl = '';
