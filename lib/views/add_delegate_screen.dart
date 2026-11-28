@@ -19,11 +19,36 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
   bool canReplyToMessages = false;
   bool _isLoading = false;
   late Future<List<Map<String, dynamic>>> _invitationsFuture;
+  late Future<List<Map<String, dynamic>>> _membersFuture;
 
   @override
   void initState() {
     super.initState();
     _invitationsFuture = _loadInvitations();
+    _membersFuture = _loadMembers();
+  }
+
+  Future<String?> _getWorkspaceId() async {
+    final workspace = await _supabase
+        .from('workspaces')
+        .select('id')
+        .eq('company_id', widget.companyId)
+        .eq('workspace_type', 'company')
+        .maybeSingle();
+    return workspace?['id']?.toString();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadMembers() async {
+    final workspaceId = await _getWorkspaceId();
+    if (workspaceId == null) return [];
+
+    final rows = await _supabase
+        .from('workspace_members')
+        .select('user_id, role, status, permissions')
+        .eq('workspace_id', workspaceId)
+        .order('created_at', ascending: true);
+
+    return List<Map<String, dynamic>>.from(rows);
   }
 
   Future<List<Map<String, dynamic>>> _loadInvitations() async {
@@ -48,6 +73,7 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
   void _refreshInvitations() {
     setState(() {
       _invitationsFuture = _loadInvitations();
+      _membersFuture = _loadMembers();
     });
   }
 
@@ -199,6 +225,144 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
               },
             ),
             const SizedBox(height: 12),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    "أعضاء فريق الشركة",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF003366),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: _refreshInvitations,
+                  tooltip: "تحديث الفريق",
+                  icon: const Icon(Icons.groups_outlined,
+                      color: Color(0xFF003366)),
+                ),
+              ],
+            ),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _membersFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return const Text(
+                    "تعذر تحميل أعضاء الفريق حالياً.",
+                    style: TextStyle(color: Colors.redAccent),
+                  );
+                }
+                final members = snapshot.data ?? [];
+                if (members.isEmpty) {
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: const Text(
+                      "لا يوجد أعضاء مسجلون في مساحة عمل الشركة حتى الآن.",
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  );
+                }
+                return Column(
+                  children: members.map((member) {
+                    final userId = member['user_id']?.toString() ?? '';
+                    final role = member['role']?.toString() ?? 'member';
+                    final status = member['status']?.toString() ?? 'unknown';
+                    final roleLabel = role == 'owner'
+                        ? 'مالك الشركة'
+                        : role == 'broker'
+                            ? 'مندوب'
+                            : role;
+                    final statusLabel = status == 'active'
+                        ? 'نشط'
+                        : status == 'pending'
+                            ? 'في انتظار التفعيل'
+                            : status;
+                    final permissions =
+                        member['permissions'] as Map<String, dynamic>? ?? {};
+                    final canAdd = permissions['can_add_properties'] == true;
+                    final canReply =
+                        permissions['can_reply_to_messages'] == true;
+                    return Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.person_outline,
+                                  color: Color(0xFF003366)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  roleLabel,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              Text(
+                                statusLabel,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: status == 'active'
+                                      ? Colors.green
+                                      : Colors.orange,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            userId,
+                            style: const TextStyle(
+                                fontSize: 11, color: Colors.black45),
+                          ),
+                          if (role != 'owner') ...[
+                            const SizedBox(height: 7),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 4,
+                              children: [
+                                Text(
+                                  canAdd ? "إضافة العقارات: مسموح" : "إضافة العقارات: غير مسموح",
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                                Text(
+                                  canReply ? "الرسائل: مسموح" : "الرسائل: غير مسموح",
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
             const Divider(),
             const SizedBox(height: 8),
             const Text(
