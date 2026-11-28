@@ -3,8 +3,32 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/Office_Model.dart';
 
-class OfficesView extends StatelessWidget {
+class OfficesView extends StatefulWidget {
   const OfficesView({super.key});
+
+  @override
+  State<OfficesView> createState() => _OfficesViewState();
+}
+
+class _OfficesViewState extends State<OfficesView> {
+  late Future<List<Map<String, dynamic>>> _officesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOffices();
+  }
+
+  void _loadOffices() {
+    _officesFuture = Supabase.instance.client
+        .from('offices_public')
+        .select('id, name, location, phone, logo, created_at')
+        .order('name', ascending: true);
+  }
+
+  Future<void> _retryLoading() async {
+    setState(_loadOffices);
+  }
 
   Future<void> _makePhoneCall(BuildContext context, String phoneNumber) async {
     if (phoneNumber.isEmpty) {
@@ -55,10 +79,7 @@ class OfficesView extends StatelessWidget {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: Supabase.instance.client
-            .from('offices_public')
-            .select('id, name, location, phone, logo, created_at')
-            .order('name', ascending: true),
+        future: _officesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -79,10 +100,20 @@ class OfficesView extends StatelessWidget {
                       color: Colors.redAccent,
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      "حدث خطأ في تحميل البيانات: ${snapshot.error}",
-                      style: const TextStyle(color: Colors.grey, fontSize: 15),
+                    const Text(
+                      "تعذر تحميل قائمة المكاتب حالياً. يرجى المحاولة مرة أخرى.",
+                      style: TextStyle(color: Colors.grey, fontSize: 15),
                       textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _retryLoading,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text("إعادة المحاولة"),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF003366),
+                        foregroundColor: Colors.white,
+                      ),
                     ),
                   ],
                 ),
