@@ -44,19 +44,35 @@ class _OfficesViewState extends State<OfficesView> {
       return;
     }
 
-    final launchUri = Uri(scheme: 'tel', path: phoneNumber);
-    if (await canLaunchUrl(launchUri)) {
-      await launchUrl(launchUri);
-    } else if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("تعذر إجراء المكالمة"),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
+    final launchUri = Uri(scheme: 'tel', path: phoneNumber.trim());
+    try {
+      final launched = await launchUrl(
+        launchUri,
+        mode: LaunchMode.externalApplication,
       );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text("تعذر إجراء المكالمة"),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text("تعذر فتح تطبيق الاتصال على هذا الجهاز"),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -170,7 +186,13 @@ class _OfficeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logoUrl = office.logo ?? '';
+    final rawLogo = office.logo?.trim() ?? '';
+    // Storage object paths are not public URLs. Avoid passing them directly
+    // to Image.network; show the standard business icon unless a URL exists.
+    final logoUrl = rawLogo.startsWith('https://') ||
+            rawLogo.startsWith('http://')
+        ? rawLogo
+        : '';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
