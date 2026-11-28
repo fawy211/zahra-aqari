@@ -18,6 +18,38 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
   bool canAddProperties = false;
   bool canReplyToMessages = false;
   bool _isLoading = false;
+  late Future<List<Map<String, dynamic>>> _invitationsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _invitationsFuture = _loadInvitations();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadInvitations() async {
+    final workspace = await _supabase
+        .from('workspaces')
+        .select('id')
+        .eq('company_id', widget.companyId)
+        .eq('workspace_type', 'company')
+        .maybeSingle();
+
+    if (workspace == null) return [];
+
+    final rows = await _supabase
+        .from('workspace_invites')
+        .select('id, email, role, status, expires_at, created_at')
+        .eq('workspace_id', workspace['id'])
+        .order('created_at', ascending: false);
+
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  void _refreshInvitations() {
+    setState(() {
+      _invitationsFuture = _loadInvitations();
+    });
+  }
 
   @override
   void dispose() {
@@ -48,6 +80,134 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
             const Text(
               "أدخل البريد الإلكتروني المرتبط بحساب المندوب. سيتم إنشاء دعوة داخل النظام، لكن لن يُرسل بريد إلكتروني تلقائياً حالياً، ولن تُمنح الصلاحيات قبل قبول الدعوة من حساب المندوب.",
               style: TextStyle(color: Colors.black54, height: 1.5),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    "الدعوات السابقة",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF003366),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: _refreshInvitations,
+                  tooltip: "تحديث الدعوات",
+                  icon: const Icon(Icons.refresh, color: Color(0xFF003366)),
+                ),
+              ],
+            ),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: _invitationsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      "تعذر تحميل الدعوات السابقة. يمكنك إعادة المحاولة من زر التحديث.",
+                      style: TextStyle(color: Colors.redAccent),
+                    ),
+                  );
+                }
+                final invitations = snapshot.data ?? [];
+                if (invitations.isEmpty) {
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: const Text(
+                      "لا توجد دعوات سابقة لهذه الشركة.",
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  );
+                }
+                return Column(
+                  children: invitations.map((invite) {
+                    final status = invite['status']?.toString() ?? 'unknown';
+                    final statusLabel = status == 'pending'
+                        ? 'في انتظار القبول'
+                        : status == 'accepted'
+                            ? 'تم القبول'
+                            : status == 'expired'
+                                ? 'منتهية'
+                                : status == 'revoked'
+                                    ? 'ملغاة'
+                                    : status;
+                    final statusColor = status == 'accepted'
+                        ? Colors.green
+                        : status == 'pending'
+                            ? Colors.orange
+                            : Colors.grey;
+                    return Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.mail_outline,
+                              color: Color(0xFF003366)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  invite['email']?.toString() ?? '',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  statusLabel,
+                                  style: TextStyle(
+                                    color: statusColor,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            const Divider(),
+            const SizedBox(height: 8),
+            const Text(
+              "إنشاء دعوة جديدة",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF003366),
+              ),
             ),
             const SizedBox(height: 18),
             TextFormField(
@@ -210,6 +370,7 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
       });
 
       if (!mounted) return;
+      _refreshInvitations();
       _showMessage(
         "تم إنشاء الدعوة داخل النظام. لم يتم إرسال بريد إلكتروني تلقائياً، ويجب استكمال قبولها من حساب المندوب.",
       );
