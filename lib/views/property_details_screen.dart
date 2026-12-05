@@ -791,6 +791,15 @@ class _DetailsScreenState extends State<DetailsScreen> {
     final supabase = Supabase.instance.client;
     final currentUserId = supabase.auth.currentUser?.id;
     final ownerId = _currentProperty.ownerId;
+    final propertyId = _currentProperty.id;
+
+    if (propertyId == null || propertyId.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(content: Text('تعذر تحديد العقار لبدء المحادثة')),
+      );
+      return;
+    }
 
     if (currentUserId == null || currentUserId.isEmpty) {
       if (!mounted) return;
@@ -819,7 +828,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
           .select('id')
           .eq('user1_id', firstUserId)
           .eq('user2_id', secondUserId)
-          .isFilter('property_id', null)
+          .eq('property_id', propertyId)
           .maybeSingle();
 
       if (chat == null) {
@@ -828,6 +837,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
             .insert({
               'user1_id': firstUserId,
               'user2_id': secondUserId,
+              'property_id': propertyId,
             })
             .select('id')
             .single();
