@@ -11,6 +11,7 @@ class OfficeProvider with ChangeNotifier {
   String? _error;
 
   StreamSubscription<List<OfficeModel>>? _officesSubscription;
+  bool _isDisposed = false;
 
   List<OfficeModel> get offices => _offices;
   bool get isLoading => _isLoading;
@@ -22,30 +23,37 @@ class OfficeProvider with ChangeNotifier {
   }
 
   // الاستماع للـ Stream وتحديث الحالة فوراً مع منع تكرار الاتصالات
-  void fetchOffices() {
+  Future<void> fetchOffices() async {
+    if (_isDisposed) return;
     _isLoading = true;
     _error = null;
     notifyListeners();
 
-    // إلغاء أي اشتراك قديم قبل بدء واحد جديد
-    _officesSubscription?.cancel();
+    // انتظر إلغاء الاشتراك السابق حتى لا تتراكم طلبات التحديث.
+    await _officesSubscription?.cancel();
+    if (_isDisposed) return;
 
     try {
       _officesSubscription = _officeService.getOffices().listen(
         (officesList) {
+          if (_isDisposed) return;
           _offices = officesList;
           _isLoading = false;
           _error = null;
           notifyListeners();
         },
-        onError: (e) {
-          _error = e.toString();
+        onError: (Object error, StackTrace stackTrace) {
+          if (_isDisposed) return;
+          debugPrint('تعذر تحميل دليل المكاتب: $error');
+          _error = 'تعذر تحميل المكاتب حالياً. حاول مرة أخرى.';
           _isLoading = false;
           notifyListeners();
         },
       );
-    } catch (e) {
-      _error = e.toString();
+    } catch (error, stackTrace) {
+      debugPrint('تعذر بدء تحميل دليل المكاتب: $error');
+      if (_isDisposed) return;
+      _error = 'تعذر تحميل المكاتب حالياً. حاول مرة أخرى.';
       _isLoading = false;
       notifyListeners();
     }
@@ -54,6 +62,7 @@ class OfficeProvider with ChangeNotifier {
   @override
   void dispose() {
     // إلغاء الاشتراك عندما يتم تدمير الـ Provider لحماية الذاكرة
+    _isDisposed = true;
     _officesSubscription?.cancel();
     super.dispose();
   }
