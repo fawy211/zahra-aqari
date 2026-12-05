@@ -130,13 +130,14 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
 
         final membership = await supabase
             .from('workspace_members')
-            .select('role, permissions')
+            .select('role, status, permissions')
             .eq('workspace_id', workspace['id'])
             .eq('user_id', authUser.id)
             .maybeSingle();
 
-        if (membership == null) {
-          throw Exception('ليس لديك عضوية في مساحة عمل هذه الشركة');
+        if (membership == null ||
+            membership['status']?.toString().toLowerCase() != 'active') {
+          throw Exception('عضويتك في مساحة عمل الشركة غير نشطة');
         }
 
         final role = membership['role']?.toString().toLowerCase();
