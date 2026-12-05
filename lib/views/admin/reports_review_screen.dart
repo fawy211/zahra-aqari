@@ -48,10 +48,13 @@ class _ReportsReviewScreenState extends State<ReportsReviewScreen> {
         content: Text(status == 'resolved' ? 'تم إغلاق البلاغ.' : 'تم رفض البلاغ.'),
         backgroundColor: Colors.green,
       ));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('تعذرت معالجة البلاغ: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('تعذرت معالجة البلاغ: $e'), backgroundColor: Colors.red,
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('تعذرت معالجة البلاغ حالياً. ربما تمت معالجته بالفعل؛ حدّث القائمة.'),
+        backgroundColor: Colors.red,
       ));
     }
   }
@@ -77,7 +80,7 @@ class _ReportsReviewScreenState extends State<ReportsReviewScreen> {
         if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
         if (snap.hasError) return Center(child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Text('تعذر تحميل البلاغات:\n${snap.error}', textAlign: TextAlign.center),
+          child: const Text('تعذر تحميل البلاغات حالياً. حاول تحديث الصفحة.', textAlign: TextAlign.center),
         ));
         final reports = snap.data ?? [];
         if (reports.isEmpty) return const Center(child: Text('لا توجد بلاغات حالياً'));
