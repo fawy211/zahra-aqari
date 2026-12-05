@@ -92,12 +92,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       } else if (e.message.contains('Password should be')) {
         errorMessage = "كلمة المرور ضعيفة جداً";
       } else {
-        errorMessage = e.message;
+        errorMessage = "تعذر إنشاء الحساب حالياً. تحقق من البيانات وحاول مرة أخرى.";
       }
+      debugPrint('Registration failed: $e');
       _showSnackBar(errorMessage, Colors.red.shade700);
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar("خطأ: ${e.toString()}", Colors.red.shade700);
+      debugPrint('Registration failed: $e');
+      _showSnackBar(
+        "تعذر إكمال إنشاء الحساب حالياً. حاول مرة أخرى بعد قليل.",
+        Colors.red.shade700,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
