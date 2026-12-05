@@ -7,6 +7,7 @@ import 'package:aqari_app/views/company_registration_screen.dart';
 import 'package:aqari_app/views/admin_panel_screen.dart';
 import 'package:aqari_app/services/admin_service.dart';
 import 'package:aqari_app/views/chat_list_screen.dart';
+import 'package:aqari_app/views/workspace_invitations_screen.dart';
 import 'package:aqari_app/views/favorites_view.dart';
 import 'package:aqari_app/views/payment_history_screen.dart';
 import 'package:aqari_app/views/login_screen.dart';
@@ -281,6 +282,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ChatListScreen()),
+            ),
+          ),
+          _ProfileTile(
+            icon: Icons.mail_outline_rounded,
+            title: "دعوات فرق العمل",
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const WorkspaceInvitationsScreen(),
+              ),
             ),
           ),
           _ProfileTile(
