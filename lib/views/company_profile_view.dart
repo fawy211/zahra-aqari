@@ -331,7 +331,7 @@ class CompanyProfileView extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تعذر فتح المحادثة: $e'),
+          content: const Text('تعذر فتح المحادثة حالياً. حاول مرة أخرى.'),
           backgroundColor: Colors.red,
         ),
       );
