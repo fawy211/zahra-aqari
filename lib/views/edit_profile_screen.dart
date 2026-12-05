@@ -120,9 +120,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               .upload(storagePath, _selectedImageFile!);
 
           avatarPath = storagePath;
-          _currentAvatarUrl = supabase.storage
+          _currentAvatarUrl = await supabase.storage
               .from('profile_images')
-              .getSignedUrl(storagePath, 3600);
+              .createSignedUrl(storagePath, 3600);
         }
 
         final Map<String, dynamic> updateData = {
