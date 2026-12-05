@@ -137,7 +137,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تعذر إرسال البلاغ: $error'),
+          content: const Text('تعذر إرسال البلاغ حالياً. حاول مرة أخرى لاحقاً.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -184,7 +184,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text("حدث خطأ أثناء الحذف: $e"),
+              content: const Text("تعذر حذف الإعلان حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
               backgroundColor: Colors.red),
         );
       } finally {
