@@ -19,16 +19,33 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
   late String currentUserId;
   late final StreamSubscription<AuthState> _authSubscription;
   final Set<String> _deletingPropertyIds = <String>{};
+  late Stream<List<Map<String, dynamic>>> _propertiesStream;
+
+  Stream<List<Map<String, dynamic>>> _createPropertiesStream(String userId) {
+    return _supabase
+        .from('properties')
+        .stream(primaryKey: ['id'])
+        .eq('owner_id', userId);
+  }
+
+  void _reloadProperties() {
+    if (currentUserId.isEmpty) return;
+    setState(() => _propertiesStream = _createPropertiesStream(currentUserId));
+  }
 
   @override
   void initState() {
     super.initState();
     currentUserId = _supabase.auth.currentUser?.id ?? '';
+    _propertiesStream = _createPropertiesStream(currentUserId);
     _authSubscription = _supabase.auth.onAuthStateChange.listen((authState) {
       final nextUserId =
           authState.session?.user.id ?? _supabase.auth.currentUser?.id ?? '';
       if (!mounted || nextUserId == currentUserId) return;
-      setState(() => currentUserId = nextUserId);
+      setState(() {
+        currentUserId = nextUserId;
+        _propertiesStream = _createPropertiesStream(nextUserId);
+      });
     });
   }
 
@@ -66,9 +83,7 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
       ),
       // استخدام StreamBuilder للاستماع الفوري للتغيرات في جدول properties عبر Supabase
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _supabase
-            .from('properties')
-            .stream(primaryKey: ['id']).eq('owner_id', currentUserId),
+        stream: _propertiesStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -92,7 +107,7 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
-                      onPressed: () => setState(() {}),
+                      onPressed: _reloadProperties,
                       icon: const Icon(Icons.refresh),
                       label: const Text("إعادة المحاولة"),
                     ),
@@ -187,14 +202,15 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
                       IconButton(
                         icon:
                             const Icon(Icons.edit_rounded, color: Colors.blue),
-                        onPressed: () {
-                          Navigator.push(
+                        onPressed: () async {
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) =>
                                   EditPropertyScreen(property: property),
                             ),
                           );
+                          if (mounted) _reloadProperties();
                         },
                       ),
                       // زر الحذف
