@@ -25,11 +25,7 @@ class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
   @override
   void initState() {
     super.initState();
-    final supabase = Supabase.instance.client;
-    _propertiesFuture = supabase
-        .from('properties')
-        .select('id, status')
-        .contains('metadata', {'company_id': companyId});
+    // Load both dashboard datasets once; avoid issuing the properties query twice.
     _loadDashboardData();
   }
 
