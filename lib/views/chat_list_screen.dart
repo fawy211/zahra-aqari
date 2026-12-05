@@ -11,6 +11,17 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class _ChatListScreenState extends State<ChatListScreen> {
+  late final Stream<List<Map<String, dynamic>>> _chatsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _chatsStream = Supabase.instance.client
+        .from('chats')
+        .stream(primaryKey: ['id'])
+        .order('updated_at', ascending: false);
+  }
+
   final Map<String, Future<Map<String, dynamic>?>> _profileRequests = {};
   final Map<String, Stream<List<Map<String, dynamic>>>> _messageStreams = {};
 
@@ -83,10 +94,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: supabase
-            .from('chats')
-            .stream(primaryKey: ['id'])
-            .order('updated_at', ascending: false),
+        stream: _chatsStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
