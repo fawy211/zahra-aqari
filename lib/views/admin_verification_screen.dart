@@ -265,11 +265,13 @@ class AdminVerificationScreen extends StatelessWidget {
             ),
           );
         }
-      } catch (e) {
+      } catch (e, stackTrace) {
+        debugPrint("تعذر تحديث حالة العقار ($id): $e");
+        debugPrintStack(stackTrace: stackTrace);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text("تعذر تحديث حالة العقار حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
+            const SnackBar(
+              content: Text("تعذر تحديث حالة العقار حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
               backgroundColor: Colors.red,
               behavior: SnackBarBehavior.floating,
             ),
