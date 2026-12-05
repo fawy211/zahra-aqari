@@ -1,41 +1,81 @@
 import 'package:flutter/material.dart';
 import '../services/favorite_service.dart';
 
-class FavoriteButton extends StatelessWidget {
+class FavoriteButton extends StatefulWidget {
   final String propertyId;
-  final FavoriteService _favoriteService = FavoriteService();
 
-  FavoriteButton({super.key, required this.propertyId});
+  const FavoriteButton({super.key, required this.propertyId});
+
+  @override
+  State<FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<FavoriteButton> {
+  final FavoriteService _favoriteService = FavoriteService();
+  late Stream<bool> _favoriteStream;
+  bool _isUpdating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _favoriteStream = _favoriteService.isFavorite(widget.propertyId);
+  }
+
+  @override
+  void didUpdateWidget(covariant FavoriteButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.propertyId != widget.propertyId) {
+      _favoriteStream = _favoriteService.isFavorite(widget.propertyId);
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (_isUpdating) return;
+    setState(() => _isUpdating = true);
+
+    try {
+      await _favoriteService.toggleFavorite(widget.propertyId);
+    } catch (error) {
+      if (!mounted) return;
+      final isSignedOut = _favoriteService.isSignedOut;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isSignedOut
+                ? 'سجّل الدخول أولاً لاستخدام المفضلة.'
+                : 'تعذر تحديث المفضلة. حاول مرة أخرى.',
+          ),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isUpdating = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<bool>(
-      stream: _favoriteService.isFavorite(propertyId),
+      stream: _favoriteStream,
       builder: (context, snapshot) {
-        // حالة التحقق أو الافتراضية إذا لم تتوفر البيانات بعد
         final isFavorite = snapshot.data ?? false;
 
         return IconButton(
-          icon: Icon(
-            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: isFavorite ? Colors.red : Colors.grey,
-          ),
-          onPressed: () async {
-            try {
-              await _favoriteService.toggleFavorite(propertyId);
-            } catch (e) {
-              // إذا لم يكن مسجل الدخول، سيظهر الخطأ الذي أرسلته في الخدمة
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(e.toString().replaceAll("Exception: ", "")),
-                    backgroundColor: Colors.orange,
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
-            }
-          },
+          tooltip: isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+          onPressed: _isUpdating ? null : _toggleFavorite,
+          icon: _isUpdating
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(
+                  isFavorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: isFavorite ? Colors.red : Colors.grey,
+                ),
         );
       },
     );
