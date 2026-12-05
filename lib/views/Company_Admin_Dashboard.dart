@@ -28,7 +28,7 @@ class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
     final supabase = Supabase.instance.client;
     _propertiesFuture = supabase
         .from('properties')
-        .select('id')
+        .select('id, status')
         .contains('metadata', {'company_id': companyId});
     _workspaceFuture = supabase
         .from('workspaces')
@@ -112,24 +112,7 @@ class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
                   "إحصائيات",
                   Icons.bar_chart_rounded,
                   Colors.purple,
-                  () {
-                    showDialog<void>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('إحصائيات الشركة'),
-                        content: const Text(
-                          'ملخص العقارات وأعضاء الفريق ظاهر أعلى لوحة التحكم. '
-                          'التقارير التفصيلية ستتوفر بعد استكمال وحدة الإحصائيات.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(dialogContext),
-                            child: const Text('حسناً'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                  () => _showCompanyStatistics(context),
                 ),
                 _buildMenuGridItem(
                   context,
@@ -146,6 +129,72 @@ class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
                   },
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showCompanyStatistics(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إحصائيات الشركة'),
+        content: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _propertiesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(
+                height: 90,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (snapshot.hasError) {
+              return const Text('تعذر تحميل إحصائيات العقارات حالياً.');
+            }
+            final properties = snapshot.data ?? [];
+            final total = properties.length;
+            final verified =
+                properties.where((item) => item['status'] == 'verified').length;
+            final pending =
+                properties.where((item) => item['status'] == 'pending').length;
+            final rejected =
+                properties.where((item) => item['status'] == 'rejected').length;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _statisticsRow('إجمالي العقارات', total),
+                _statisticsRow('عقارات موثقة', verified),
+                _statisticsRow('قيد المراجعة', pending),
+                _statisticsRow('مرفوضة', rejected),
+              ],
+            );
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إغلاق'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statisticsRow(String label, int count) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label),
+          Text(
+            count.toString(),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF003366),
             ),
           ),
         ],
