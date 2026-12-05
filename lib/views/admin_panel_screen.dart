@@ -78,12 +78,6 @@ class AdminPanelScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey, fontSize: 14),
                     ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.info_outline),
-                      label: const Text('إعادة فتح لوحة المراجعة'),
-                    ),
                   ],
                 ),
               ),
