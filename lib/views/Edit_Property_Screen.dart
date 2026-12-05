@@ -125,7 +125,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("فشل التحديث: $e"),
+            content: const Text("تعذر تحديث الإعلان حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
