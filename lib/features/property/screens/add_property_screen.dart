@@ -520,6 +520,49 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                                     : "تم اختيار الفيديو"))),
                       ],
                     ),
+                    if (_selectedImages.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      ..._selectedImages.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final file = entry.value;
+                        return ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.image_outlined),
+                          title: Text(
+                            file.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: IconButton(
+                            tooltip: "إزالة الصورة",
+                            icon: const Icon(Icons.close, color: Colors.red),
+                            onPressed: _isLoading
+                                ? null
+                                : () => setState(
+                                    () => _selectedImages.removeAt(index)),
+                          ),
+                        );
+                      }),
+                    ],
+                    if (_selectedVideo != null)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.video_file_outlined),
+                        title: Text(
+                          _selectedVideo!.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          tooltip: "إزالة الفيديو",
+                          icon: const Icon(Icons.close, color: Colors.red),
+                          onPressed: _isLoading
+                              ? null
+                              : () => setState(() => _selectedVideo = null),
+                        ),
+                      ),
                   ],
                 ),
               ),
