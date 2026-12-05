@@ -517,7 +517,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("تعذر تسجيل الخروج: $error"),
+          content: const Text("تعذر تسجيل الخروج حالياً. تحقق من اتصالك وحاول مرة أخرى."),
           backgroundColor: Colors.red.shade700,
         ),
       );
