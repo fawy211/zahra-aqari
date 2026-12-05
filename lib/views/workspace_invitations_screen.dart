@@ -21,7 +21,9 @@ class _WorkspaceInvitationsScreenState extends State<WorkspaceInvitationsScreen>
     if (user == null || email.isEmpty) return [];
     final rows = await _supabase.from('workspace_invites')
       .select('id, email, role, status, expires_at, created_at')
-      .ilike('email', email).eq('status', 'pending')
+      .ilike('email', email)
+      .eq('status', 'pending')
+      .gt('expires_at', DateTime.now().toUtc().toIso8601String())
       .order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(rows);
   }
