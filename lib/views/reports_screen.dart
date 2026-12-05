@@ -152,10 +152,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       }
                     }
 
+                    final status = item['status']?.toString().toLowerCase() ?? 'unknown';
                     return _buildTransactionItem(
                       title: title,
                       amount: currencyFormat.format(amount),
                       date: dateStr,
+                      status: status,
                     );
                   }),
                 const SizedBox(height: 20),
@@ -229,7 +231,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
     required String title,
     required String amount,
     required String date,
+    required String status,
   }) {
+    final statusLabel = switch (status) {
+      'completed' => 'مكتملة',
+      'pending' => 'قيد المعالجة',
+      'failed' => 'فاشلة',
+      _ => 'غير معروفة',
+    };
+    final statusColor = switch (status) {
+      'completed' => Colors.green.shade700,
+      'pending' => Colors.orange.shade800,
+      'failed' => Colors.red.shade700,
+      _ => Colors.grey.shade700,
+    };
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -258,9 +274,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            date,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(date, style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+              const SizedBox(height: 4),
+              Text(statusLabel, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: statusColor)),
+            ],
           ),
         ),
         trailing: Text(
@@ -268,7 +288,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 15,
-            color: Colors.green.shade700,
+            color: status == 'completed' ? Colors.green.shade700 : Colors.grey.shade700,
           ),
         ),
       ),
