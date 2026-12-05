@@ -8,6 +8,8 @@ class FavoriteService {
   // دالة لجلب المستخدم الحالي لتجنب تكرار الكود
   String get _currentUserId => _supabase.auth.currentUser?.id ?? '';
 
+  bool get isSignedOut => _currentUserId.isEmpty;
+
   /// إضافة عقار للمفضلة أو إزالته مع معالجة الأخطاء
   Future<void> toggleFavorite(String propertyId) async {
     try {
