@@ -8,6 +8,7 @@ import 'package:aqari_app/views/admin_panel_screen.dart';
 import 'package:aqari_app/services/admin_service.dart';
 import 'package:aqari_app/views/chat_list_screen.dart';
 import 'package:aqari_app/views/workspace_invitations_screen.dart';
+import 'package:aqari_app/views/offices_view.dart';
 import 'package:aqari_app/views/favorites_view.dart';
 import 'package:aqari_app/views/payment_history_screen.dart';
 import 'package:aqari_app/views/login_screen.dart';
@@ -292,6 +293,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               MaterialPageRoute(
                 builder: (_) => const WorkspaceInvitationsScreen(),
               ),
+            ),
+          ),
+          _ProfileTile(
+            icon: Icons.apartment_rounded,
+            title: "دليل المكاتب العقارية",
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OfficesView()),
             ),
           ),
           _ProfileTile(
