@@ -98,7 +98,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  "حدث خطأ أثناء تحميل المحادثات:\n${snapshot.error}",
+                  "تعذر تحميل المحادثات حالياً. حاول مرة أخرى لاحقاً.",
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
