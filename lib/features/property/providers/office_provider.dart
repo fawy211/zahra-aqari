@@ -42,7 +42,7 @@ class OfficeProvider with ChangeNotifier {
           _error = null;
           notifyListeners();
         },
-        onError: (Object error, StackTrace stackTrace) {
+        onError: (Object error) {
           if (_isDisposed) return;
           debugPrint('تعذر تحميل دليل المكاتب: $error');
           _error = 'تعذر تحميل المكاتب حالياً. حاول مرة أخرى.';
@@ -50,7 +50,7 @@ class OfficeProvider with ChangeNotifier {
           notifyListeners();
         },
       );
-    } catch (error, stackTrace) {
+    } catch (error) {
       debugPrint('تعذر بدء تحميل دليل المكاتب: $error');
       if (_isDisposed) return;
       _error = 'تعذر تحميل المكاتب حالياً. حاول مرة أخرى.';
