@@ -268,7 +268,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _controller.text.trim().isEmpty) {
       return;
     }
-    final text = _controller.text.trim();
+    final originalText = _controller.text;
+    final text = originalText.trim();
 
     setState(() => _isSending = true);
     try {
@@ -283,7 +284,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
 
       // لا نمسح أي نص جديد كتبه المستخدم أثناء انتظار الطلب.
-      if (mounted && _controller.text.trim() == text) {
+      if (mounted && _controller.text == originalText) {
         _controller.clear();
       }
 
