@@ -143,14 +143,15 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (e.message.toLowerCase().contains('rate limit')) {
         errorMessage = "تم إرسال طلبات كثيرة في وقت قصير، يجدر الانتظار قليلاً";
       } else {
-        errorMessage = e.message;
+        errorMessage = "تعذر تسجيل الدخول حالياً. تحقق من بياناتك واتصالك وحاول مرة أخرى.";
       }
 
       if (!mounted) return;
       _showSnackBar(errorMessage, Colors.red);
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar("خطأ: ${e.toString()}", Colors.red);
+      debugPrint('حدث خطأ أثناء تسجيل الدخول أو إنشاء الحساب: $e');
+      _showSnackBar("تعذر إكمال الطلب حالياً. تحقق من اتصالك وحاول مرة أخرى.", Colors.red);
     } finally {
       if (mounted) {
         setState(() {
@@ -240,7 +241,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       Colors.green);
                 } catch (e) {
                   if (!mounted) return;
-                  _showSnackBar("حدث خطأ: ${e.toString()}", Colors.red);
+                  debugPrint('تعذر إرسال رابط استعادة كلمة المرور: $e');
+                  _showSnackBar("تعذر إرسال رابط الاستعادة حالياً. حاول مرة أخرى لاحقاً.", Colors.red);
                 } finally {
                   if (mounted) setState(() => _isLoading = false);
                 }
