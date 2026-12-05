@@ -91,7 +91,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         size: 48, color: Colors.redAccent),
                     const SizedBox(height: 12),
                     Text(
-                      "خطأ في التحميل: ${snapshot.error}",
+                      "تعذر تحميل سجل العمليات المالية حالياً. حاول مرة أخرى لاحقاً.",
                       style: const TextStyle(color: Colors.grey, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
