@@ -32,10 +32,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  void _retryReports() {
+    if (!mounted) return;
+    setState(() => _reportsFuture = _fetchFinancialReports());
+  }
+
   Future<void> _refreshReports() async {
-    setState(() {
-      _reportsFuture = _fetchFinancialReports();
-    });
+    final future = _fetchFinancialReports();
+    setState(() => _reportsFuture = future);
+    await future;
   }
 
   @override
@@ -67,10 +72,30 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
           if (snapshot.hasError) {
             return Center(
-              child: Text(
-                "حدث خطأ في تحميل التقارير",
-                style: TextStyle(color: Colors.red.shade700),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      "تعذر تحميل التقارير المالية حالياً.",
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _retryReports,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                ),
               ),
+            );
+          }
+
+          if (_supabase.auth.currentUser == null) {
+            return const Center(
+              child: Text('سجّل الدخول لعرض التقارير المالية.'),
             );
           }
 
