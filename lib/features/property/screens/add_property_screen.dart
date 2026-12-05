@@ -174,10 +174,13 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
       if (pickedFiles.isNotEmpty && mounted) {
         setState(() => _selectedImages.addAll(pickedFiles));
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('تعذر اختيار صور العقار: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("خطأ في اختيار الصور: $e")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("تعذر اختيار الصور حالياً. حاول مرة أخرى.")),
+      );
     }
   }
 
@@ -188,10 +191,13 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
       if (pickedFile != null && mounted) {
         setState(() => _selectedVideo = pickedFile);
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('تعذر اختيار فيديو العقار: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("خطأ في اختيار الفيديو: $e")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("تعذر اختيار الفيديو حالياً. حاول مرة أخرى.")),
+      );
     }
   }
 
