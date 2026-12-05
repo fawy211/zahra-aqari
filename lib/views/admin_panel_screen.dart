@@ -66,13 +66,25 @@ class AdminPanelScreen extends StatelessWidget {
             );
           }
           if (snapshot.hasError) {
+            debugPrint('تعذر تحميل طلبات التوثيق في لوحة المسؤول: ${snapshot.error}');
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
-                child: Text(
-                  "حدث خطأ في تحميل البيانات:\n${snapshot.error}",
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      "تعذر تحميل طلبات التوثيق حالياً. حاول مرة أخرى لاحقاً.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.info_outline),
+                      label: const Text('إعادة فتح لوحة المراجعة'),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -162,11 +174,13 @@ class PropertyApprovalTile extends StatelessWidget {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('تعذر تحديث حالة الإعلان من لوحة المسؤول: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('حدث خطأ: $e'),
+          const SnackBar(
+            content: Text('تعذر تحديث حالة الإعلان حالياً. حاول مرة أخرى.'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
