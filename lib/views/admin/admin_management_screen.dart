@@ -134,10 +134,12 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تمت إضافة المشرف بنجاح.')),
         );
-      } catch (e) {
+      } catch (e, stackTrace) {
+        debugPrint('تعذرت إضافة المشرف: $e');
+        debugPrintStack(stackTrace: stackTrace);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذرت إضافة المشرف: $e')),
+          const SnackBar(content: Text('تعذرت إضافة المشرف حالياً. تحقق من الحساب وحاول مرة أخرى.')),
         );
       }
     }
@@ -153,10 +155,12 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم تحديث دور المشرف.')),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('تعذر تغيير دور المشرف: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر تغيير الدور: $e')),
+        const SnackBar(content: Text('تعذر تغيير دور المشرف حالياً. حاول مرة أخرى.')),
       );
     }
   }
@@ -189,10 +193,12 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تمت إزالة صلاحية المشرف.')),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('تعذر حذف صلاحية المشرف: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر حذف المشرف: $e')),
+        const SnackBar(content: Text('تعذر حذف صلاحية المشرف حالياً. حاول مرة أخرى.')),
       );
     }
   }
@@ -252,7 +258,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'تعذر تحميل قائمة المشرفين:\n${snapshot.error}',
+                  'تعذر تحميل قائمة المشرفين حالياً. حاول تحديث الصفحة.',
                   textAlign: TextAlign.center,
                 ),
               ),
