@@ -36,6 +36,25 @@ class _ChatListScreenState extends State<ChatListScreen> {
     );
   }
 
+  final Map<String, Future<String?>> _propertyTitleRequests = {};
+
+  Future<String?> _propertyTitleFor(String propertyId) {
+    return _propertyTitleRequests.putIfAbsent(propertyId, () async {
+      try {
+        final property = await Supabase.instance.client
+            .from('properties')
+            .select('title')
+            .eq('id', propertyId)
+            .maybeSingle();
+        final title = property?['title']?.toString().trim();
+        return title == null || title.isEmpty ? null : title;
+      } catch (error) {
+        debugPrint('تعذر تحميل عنوان العقار للمحادثة: $error');
+        return null;
+      }
+    });
+  }
+
   Stream<List<Map<String, dynamic>>> _messagesFor(String chatId) {
     return _messageStreams.putIfAbsent(
       chatId,
@@ -227,28 +246,56 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       ),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: StreamBuilder<List<Map<String, dynamic>>>(
-                          stream: _messagesFor(chatId),
-                          builder: (context, messageSnapshot) {
-                            final messages = messageSnapshot.data ?? [];
-                            final latest = messages.isNotEmpty
-                                ? messages.first['content']?.toString()
-                                : null;
-                            final preview = messageSnapshot.hasError
-                                ? 'تعذر تحميل آخر رسالة'
-                                : (latest == null || latest.isEmpty
-                                    ? 'اضغط لعرض الرسائل'
-                                    : latest);
-                            return Text(
-                              preview,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 13,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (chat['property_id'] != null &&
+                                chat['property_id'].toString().isNotEmpty)
+                              FutureBuilder<String?>(
+                                future: _propertyTitleFor(
+                                  chat['property_id'].toString(),
+                                ),
+                                builder: (context, propertySnapshot) {
+                                  final propertyTitle = propertySnapshot.data;
+                                  return Text(
+                                    propertyTitle == null
+                                        ? 'استفسار عن عقار'
+                                        : 'العقار: $propertyTitle',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFF55708A),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  );
+                                },
                               ),
-                            );
-                          },
+                            StreamBuilder<List<Map<String, dynamic>>>(
+                              stream: _messagesFor(chatId),
+                              builder: (context, messageSnapshot) {
+                                final messages = messageSnapshot.data ?? [];
+                                final latest = messages.isNotEmpty
+                                    ? messages.first['content']?.toString()
+                                    : null;
+                                final preview = messageSnapshot.hasError
+                                    ? 'تعذر تحميل آخر رسالة'
+                                    : (latest == null || latest.isEmpty
+                                        ? 'اضغط لعرض الرسائل'
+                                        : latest);
+                                return Text(
+                                  preview,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 13,
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
                       trailing: Column(
