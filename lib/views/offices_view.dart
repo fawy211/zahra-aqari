@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/Office_Model.dart';
+import '../services/Office_Service.dart';
 
 class OfficesView extends StatefulWidget {
   const OfficesView({super.key});
@@ -11,7 +12,7 @@ class OfficesView extends StatefulWidget {
 }
 
 class _OfficesViewState extends State<OfficesView> {
-  late Future<List<Map<String, dynamic>>> _officesFuture;
+  late Stream<List<OfficeModel>> _officesStream;
 
   @override
   void initState() {
@@ -20,10 +21,7 @@ class _OfficesViewState extends State<OfficesView> {
   }
 
   void _loadOffices() {
-    _officesFuture = Supabase.instance.client
-        .from('offices_public')
-        .select('id, name, location, phone, logo, created_at')
-        .order('name', ascending: true);
+    _officesStream = OfficeService().getOffices();
   }
 
   Future<void> _retryLoading() async {
@@ -94,8 +92,8 @@ class _OfficesViewState extends State<OfficesView> {
         backgroundColor: const Color(0xFF003366),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _officesFuture,
+      body: StreamBuilder<List<OfficeModel>>(
+        stream: _officesStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
@@ -137,9 +135,7 @@ class _OfficesViewState extends State<OfficesView> {
             );
           }
 
-          final offices = (snapshot.data ?? [])
-              .map((row) => OfficeModel.fromMap(row))
-              .toList();
+          final offices = snapshot.data ?? <OfficeModel>[];
 
           if (offices.isEmpty) {
             return Center(
