@@ -50,11 +50,6 @@ class FavoritesView extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      snapshot.error.toString(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
                   ],
                 ),
               ),
@@ -196,7 +191,7 @@ class FavoritesView extends StatelessWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'تعذر إزالة العقار من المفضلة: $error',
+                              'تعذر إزالة العقار من المفضلة. حاول مرة أخرى.',
                             ),
                           ),
                         );
