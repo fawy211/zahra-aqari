@@ -787,6 +787,75 @@ class _DetailsScreenState extends State<DetailsScreen> {
     );
   }
 
+  Future<void> _openOwnerChat() async {
+    final supabase = Supabase.instance.client;
+    final currentUserId = supabase.auth.currentUser?.id;
+    final ownerId = _currentProperty.ownerId;
+
+    if (currentUserId == null || currentUserId.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(content: Text('يرجى تسجيل الدخول لبدء محادثة')),
+      );
+      return;
+    }
+    if (ownerId.isEmpty || currentUserId == ownerId) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(content: Text('لا يمكنك بدء محادثة مع هذا الحساب')),
+      );
+      return;
+    }
+
+    try {
+      final firstUserId =
+          currentUserId.compareTo(ownerId) < 0 ? currentUserId : ownerId;
+      final secondUserId =
+          currentUserId.compareTo(ownerId) < 0 ? ownerId : currentUserId;
+
+      // استخدم سجل المحادثة الحقيقي بدلاً من chatId اصطناعي لا يقابله سجل في قاعدة البيانات.
+      var chat = await supabase
+          .from('chats')
+          .select('id')
+          .eq('user1_id', firstUserId)
+          .eq('user2_id', secondUserId)
+          .isFilter('property_id', null)
+          .maybeSingle();
+
+      if (chat == null) {
+        chat = await supabase
+            .from('chats')
+            .insert({
+              'user1_id': firstUserId,
+              'user2_id': secondUserId,
+            })
+            .select('id')
+            .single();
+      }
+
+      final chatId = chat['id']?.toString();
+      if (chatId == null || chatId.isEmpty || !mounted) return;
+
+      Navigator.push(
+        this.context,
+        MaterialPageRoute(
+          builder: (_) => ChatScreen(
+            chatId: chatId,
+            otherUserName: 'مالك العقار',
+          ),
+        ),
+      );
+    } catch (error) {
+      debugPrint('تعذر فتح محادثة مالك العقار: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر فتح المحادثة حالياً. حاول مرة أخرى لاحقاً.'),
+        ),
+      );
+    }
+  }
+
   void _showContactOptions(BuildContext context) {
     final String phone = _currentProperty.phone;
     final supabase = Supabase.instance.client;
@@ -852,19 +921,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   return;
                 }
 
-                // ملاحظة: هذا المعرف المركب لا ينشئ سجل chats؛ يلزم
-                // استبداله بعملية backend موثوقة بعد تأكيد مخطط المحادثات.
                 Navigator.pop(context);
-                Navigator.push(
-                  this.context,
-                  MaterialPageRoute(
-                    builder: (_) => ChatScreen(
-                      chatId:
-                          "chat_${currentUserId}_${_currentProperty.ownerId}",
-                      otherUserName: "مالك العقار",
-                    ),
-                  ),
-                );
+                _openOwnerChat();
               },
             ),
             const Divider(height: 15),
