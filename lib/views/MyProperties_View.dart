@@ -79,7 +79,16 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
           }
 
           if (snapshot.hasError) {
-            return Center(child: Text("حدث خطأ: ${snapshot.error}"));
+            debugPrint("تعذر تحميل إعلانات المستخدم: ${snapshot.error}");
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  "تعذر تحميل إعلاناتك حالياً. تحقق من الاتصال وحاول مرة أخرى.",
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
           }
 
           final docs = snapshot.data ?? [];
@@ -103,6 +112,21 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
                 data,
                 id: data['id']?.toString(),
               );
+              final status = data['status']?.toString() ?? 'pending';
+              final statusLabel = switch (status) {
+                'verified' => 'منشور',
+                'pending' => 'قيد المراجعة',
+                'rejected' => 'مرفوض',
+                'expired' => 'منتهي',
+                _ => 'غير محدد',
+              };
+              final statusColor = switch (status) {
+                'verified' => Colors.green,
+                'pending' => Colors.orange,
+                'rejected' => Colors.red,
+                'expired' => Colors.grey,
+                _ => Colors.blueGrey,
+              };
 
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 8),
@@ -123,12 +147,26 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
                   ),
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 8.0),
-                    child: Text(
-                      "السعر: ${property.price} جنيه",
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "السعر: ${property.price} جنيه",
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          statusLabel,
+                          style: TextStyle(
+                            color: statusColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   trailing: Row(
@@ -217,16 +255,17 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
                                       ),
                                     );
                                   }
-                                } catch (e) {
+                                } catch (e, stackTrace) {
+                                  debugPrint("تعذر حذف الإعلان: $e");
+                                  debugPrintStack(stackTrace: stackTrace);
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text("فشل الحذف: $e"),
+                                      const SnackBar(
+                                        content: Text(
+                                          "تعذر حذف الإعلان حالياً. حاول مرة أخرى.",
+                                        ),
                                         backgroundColor: Colors.red,
                                         behavior: SnackBarBehavior.floating,
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10)),
                                       ),
                                     );
                                   }
