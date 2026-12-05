@@ -47,8 +47,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _currentAvatarUrl = avatarValue.startsWith('http')
           ? avatarValue
           : Supabase.instance.client.storage
-              .from('profiles_bucket')
-              .getPublicUrl(avatarValue);
+              .from('profile_images')
+              .getSignedUrl(avatarValue, 3600);
     }
   }
 
@@ -104,15 +104,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           final storagePath = 'avatars/$fileName';
           uploadedAvatarPath = storagePath;
 
-          // رفع الملف إلى Bucket مخصص ولنفترض اسمه 'profiles_bucket' (يمكنك تغييره حسب اسم البكت لديك)
+          // الصور الشخصية محفوظة في مخزن خاص؛ نستخدم رابطاً مؤقتاً للمعاينة.
           await supabase.storage
-              .from('profiles_bucket')
+              .from('profile_images')
               .upload(storagePath, _selectedImageFile!);
 
           avatarPath = storagePath;
           _currentAvatarUrl = supabase.storage
-              .from('profiles_bucket')
-              .getPublicUrl(storagePath);
+              .from('profile_images')
+              .getSignedUrl(storagePath, 3600);
         }
 
         final Map<String, dynamic> updateData = {
@@ -169,7 +169,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (uploadedAvatarPath != null) {
           try {
             await supabase.storage
-                .from('profiles_bucket')
+                .from('profile_images')
                 .remove([uploadedAvatarPath]);
           } catch (cleanupError) {
             debugPrint('تعذر تنظيف صورة الملف الشخصي: $cleanupError');
@@ -178,7 +178,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("فشل الحفظ: $e"),
+            content: const Text("تعذر حفظ التغييرات حالياً. تحقق من الاتصال وحاول مرة أخرى."),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
