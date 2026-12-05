@@ -36,7 +36,7 @@ class AdminVerificationScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Text(
-                  "حدث خطأ أثناء تحميل البيانات:\n${snapshot.error}",
+                  "تعذر تحميل طلبات المراجعة حالياً. حاول مرة أخرى لاحقاً.",
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
@@ -175,6 +175,7 @@ class AdminVerificationScreen extends StatelessWidget {
   Future<void> _confirmAction(BuildContext context, String id, String status,
       String statusLabel) async {
     final bool isSuperAdmin = await AdminService().isSuperAdmin();
+    if (!context.mounted) return;
     if (!isSuperAdmin) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -268,7 +269,7 @@ class AdminVerificationScreen extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text("حدث خطأ أثناء التحديث: $e"),
+              content: const Text("تعذر تحديث حالة العقار حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
               backgroundColor: Colors.red,
               behavior: SnackBarBehavior.floating,
             ),
