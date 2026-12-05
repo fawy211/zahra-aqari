@@ -57,8 +57,10 @@ class AdminPanelScreen extends StatelessWidget {
         ],
       ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: supabase.from('properties').stream(primaryKey: ['id']).map(
-            (rows) => rows.where((row) => row['status'] == 'pending').toList()),
+        stream: supabase
+            .from('properties')
+            .stream(primaryKey: ['id'])
+            .eq('status', 'pending'),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
