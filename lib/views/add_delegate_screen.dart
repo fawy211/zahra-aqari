@@ -385,7 +385,9 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            displayName.isNotEmpty ? roleLabel : userId,
+                            displayName.isNotEmpty
+                                ? roleLabel
+                                : 'عضو بالفريق',
                             style: const TextStyle(
                                 fontSize: 11, color: Colors.black45),
                           ),
@@ -592,7 +594,7 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
     } catch (error) {
       if (mounted) {
         _showMessage(
-          "تعذر إرسال الدعوة: ${error.toString()}",
+          "تعذر إنشاء الدعوة حالياً. تأكد من البريد والصلاحيات وحاول مرة أخرى.",
           isError: true,
         );
       }
