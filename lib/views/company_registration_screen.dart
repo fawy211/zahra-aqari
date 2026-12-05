@@ -88,8 +88,10 @@ class _CompanyRegistrationScreenState extends State<CompanyRegistrationScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("خطأ أثناء الإرسال: $e"),
+          const SnackBar(
+            content: Text(
+              "تعذر إرسال طلب التوثيق حالياً. راجع البيانات وحاول مرة أخرى.",
+            ),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
