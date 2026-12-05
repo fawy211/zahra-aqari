@@ -308,10 +308,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ],
-          if (_userModel!.accountType == 'company' ||
-              _userModel!.accountType == 'office' ||
-              _userModel!.userType == 'company' ||
-              _userModel!.userType == 'office') ...[
+          if (_userModel!.accountType == 'company') ...[
             const SizedBox(height: 10),
             const _SectionTitle("حساب الشركات"),
             _ProfileTile(
