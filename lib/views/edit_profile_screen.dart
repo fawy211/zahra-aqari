@@ -43,12 +43,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             widget.userData['image'])
         ?.toString();
     if (avatarValue != null && avatarValue.isNotEmpty) {
-      // The profiles table stores the Storage object path, not a public URL.
-      _currentAvatarUrl = avatarValue.startsWith('http')
-          ? avatarValue
-          : Supabase.instance.client.storage
-              .from('profile_images')
-              .getSignedUrl(avatarValue, 3600);
+      _loadExistingAvatar(avatarValue);
+    }
+  }
+
+  Future<void> _loadExistingAvatar(String avatarValue) async {
+    if (avatarValue.startsWith('http')) {
+      if (mounted) setState(() => _currentAvatarUrl = avatarValue);
+      return;
+    }
+    try {
+      final url = await Supabase.instance.client.storage
+          .from('profile_images')
+          .createSignedUrl(avatarValue, 3600);
+      if (mounted) setState(() => _currentAvatarUrl = url);
+    } catch (error) {
+      debugPrint('تعذر تحميل صورة الحساب الحالية: $error');
     }
   }
 
