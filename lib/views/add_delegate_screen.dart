@@ -193,18 +193,26 @@ class _AddDelegateScreenState extends State<AddDelegateScreen> {
                 return Column(
                   children: invitations.map((invite) {
                     final status = invite['status']?.toString() ?? 'unknown';
-                    final statusLabel = status == 'pending'
-                        ? 'في انتظار القبول'
-                        : status == 'accepted'
-                            ? 'تم القبول'
-                            : status == 'expired'
-                                ? 'منتهية'
-                                : status == 'revoked'
-                                    ? 'ملغاة'
-                                    : status;
+                    final expiresAt = DateTime.tryParse(
+                      invite['expires_at']?.toString() ?? '',
+                    );
+                    final isExpired = status == 'pending' &&
+                        expiresAt != null &&
+                        !expiresAt.isAfter(DateTime.now().toUtc());
+                    final statusLabel = isExpired
+                        ? 'منتهية'
+                        : status == 'pending'
+                            ? 'في انتظار القبول'
+                            : status == 'accepted'
+                                ? 'تم القبول'
+                                : status == 'expired'
+                                    ? 'منتهية'
+                                    : status == 'revoked'
+                                        ? 'ملغاة'
+                                        : status;
                     final statusColor = status == 'accepted'
                         ? Colors.green
-                        : status == 'pending'
+                        : status == 'pending' && !isExpired
                             ? Colors.orange
                             : Colors.grey;
                     return Container(
