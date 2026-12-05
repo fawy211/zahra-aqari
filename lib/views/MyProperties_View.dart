@@ -80,12 +80,23 @@ class _MyPropertiesViewState extends State<MyPropertiesView> {
 
           if (snapshot.hasError) {
             debugPrint("تعذر تحميل إعلانات المستخدم: ${snapshot.error}");
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  "تعذر تحميل إعلاناتك حالياً. تحقق من الاتصال وحاول مرة أخرى.",
-                  textAlign: TextAlign.center,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      "تعذر تحميل إعلاناتك حالياً. تحقق من الاتصال وحاول مرة أخرى.",
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() {}),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text("إعادة المحاولة"),
+                    ),
+                  ],
                 ),
               ),
             );
