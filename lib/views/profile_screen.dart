@@ -23,6 +23,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final AdminService _adminService = AdminService();
   late final StreamSubscription<AuthState> _authSubscription;
   bool _isAdmin = false;
+  int _profileLoadRequestId = 0;
 
   User? _currentUser;
   bool _isLoadingData = false;
@@ -66,6 +67,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadUserData(String userId, String email) async {
     if (!mounted) return;
+    // Ignore stale responses when multiple refreshes for the same account overlap.
+    final requestId = ++_profileLoadRequestId;
     setState(() => _isLoadingData = true);
 
     try {
@@ -81,7 +84,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         profileRes = null;
       }
 
-      if (!mounted || _currentUser?.id != userId) return;
+      if (!mounted ||
+          _currentUser?.id != userId ||
+          requestId != _profileLoadRequestId) {
+        return;
+      }
 
       if (profileRes != null) {
         _userModel = UserModel.fromMap(profileRes, userId);
@@ -111,7 +118,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // account_type القابل للكتابة من العميل.
       try {
         _isAdmin = await _adminService.isAdmin();
-        if (!mounted || _currentUser?.id != userId) return;
+        if (!mounted ||
+          _currentUser?.id != userId ||
+          requestId != _profileLoadRequestId) {
+        return;
+      }
       } catch (_) {
         _isAdmin = false;
       }
@@ -123,7 +134,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             .select()
             .eq('user_id', userId)
             .maybeSingle();
-        if (!mounted || _currentUser?.id != userId) return;
+        if (!mounted ||
+          _currentUser?.id != userId ||
+          requestId != _profileLoadRequestId) {
+        return;
+      }
         if (walletRes != null) {
           _walletData = walletRes;
         }
@@ -132,11 +147,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } catch (_) {
       // تجاهل أخطاء الطلبات القديمة إذا تغيّر الحساب أثناء التحميل.
-      if (!mounted || _currentUser?.id != userId) return;
+      if (!mounted ||
+          _currentUser?.id != userId ||
+          requestId != _profileLoadRequestId) {
+        return;
+      }
       _userModel = UserModel(uid: userId, email: email, name: 'مستخدم');
       _walletData = {'balance': 0, 'currency': 'ج.م'};
     } finally {
-      if (mounted && _currentUser?.id == userId) {
+      if (mounted &&
+          _currentUser?.id == userId &&
+          requestId == _profileLoadRequestId) {
         setState(() => _isLoadingData = false);
       }
     }
