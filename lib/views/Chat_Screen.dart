@@ -86,7 +86,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Text(
-                        "حدث خطأ أثناء تحميل الرسائل:\n${snapshot.error}",
+                        تعذر تحميل الرسائل حالياً. حاول إعادة فتح المحادثة.,
                         textAlign: TextAlign.center,
                         style:
                             const TextStyle(color: Colors.grey, fontSize: 14),
@@ -296,7 +296,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text("تم إرسال الرسالة، لكن تعذر تحديث قائمة المحادثات: $e"),
+              content: const Text('تم إرسال الرسالة، لكن تعذر تحديث ترتيب المحادثات.'),
               backgroundColor: Colors.orange.shade800,
               behavior: SnackBarBehavior.floating,
             ),
@@ -307,7 +307,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("فشل إرسال الرسالة، وما زال النص محفوظاً: $e"),
+            content: const Text('تعذر إرسال الرسالة. النص ما زال محفوظاً، حاول مرة أخرى.'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
