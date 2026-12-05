@@ -15,8 +15,8 @@ class CompanyAdminDashboard extends StatefulWidget {
 }
 
 class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
-  late final Future<List<Map<String, dynamic>>> _propertiesFuture;
-  late final Future<Map<String, dynamic>?> _workspaceFuture;
+  late Future<List<Map<String, dynamic>>> _propertiesFuture;
+  late Future<Map<String, dynamic>?> _workspaceFuture;
   Stream<List<Map<String, dynamic>>>? _membersStream;
   String? _membersWorkspaceId;
 
@@ -30,12 +30,26 @@ class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
         .from('properties')
         .select('id, status')
         .contains('metadata', {'company_id': companyId});
+    _loadDashboardData();
+  }
+
+  void _loadDashboardData() {
+    final supabase = Supabase.instance.client;
+    _propertiesFuture = supabase
+        .from('properties')
+        .select('id, status')
+        .contains('metadata', {'company_id': companyId});
     _workspaceFuture = supabase
         .from('workspaces')
         .select('id')
         .eq('company_id', companyId)
         .eq('workspace_type', 'company')
         .maybeSingle();
+  }
+
+  void _refreshDashboardData() {
+    if (!mounted) return;
+    setState(_loadDashboardData);
   }
 
   @override
@@ -90,7 +104,7 @@ class _CompanyAdminDashboardState extends State<CompanyAdminDashboard> {
                       MaterialPageRoute(
                         builder: (_) => AddPropertyScreen(companyId: companyId),
                       ),
-                    );
+                    ).then((_) => _refreshDashboardData());
                   },
                 ),
                 _buildMenuGridItem(
