@@ -28,6 +28,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoadingData = false;
   UserModel? _userModel;
   Map<String, dynamic> _walletData = {'balance': 0, 'currency': 'ج.م'};
+  String? _avatarUrl;
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         // امسح بيانات الحساب السابق قبل عرض بيانات الحساب الجديد.
         if (nextUser == null || userChanged) {
           _userModel = null;
+          _avatarUrl = null;
           _isAdmin = false;
           _walletData = {'balance': 0, 'currency': 'ج.م'};
           _isLoadingData = nextUser != null;
@@ -83,7 +85,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (profileRes != null) {
         _userModel = UserModel.fromMap(profileRes, userId);
+        final avatarPath = profileRes['avatar_path']?.toString() ?? '';
+        _avatarUrl = null;
+        if (avatarPath.isNotEmpty) {
+          try {
+            _avatarUrl = avatarPath.startsWith('http')
+                ? avatarPath
+                : await supabase.storage
+                    .from('profile_images')
+                    .createSignedUrl(avatarPath, 3600);
+          } catch (error) {
+            debugPrint('تعذر إنشاء رابط صورة الحساب: $error');
+          }
+        }
       } else {
+        _avatarUrl = null;
         _userModel = UserModel(
           uid: userId,
           email: email,
@@ -336,10 +352,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         userModel.name.isNotEmpty ? userModel.name : email.split('@')[0];
     final String initial =
         displayName.isNotEmpty ? displayName[0].toUpperCase() : "U";
-    final avatarPath = userModel.avatarPath;
-    final avatarUrl = avatarPath.isNotEmpty
-        ? supabase.storage.from('profiles_bucket').getPublicUrl(avatarPath)
-        : null;
+    final avatarUrl = _avatarUrl;
 
     return Column(
       children: [
