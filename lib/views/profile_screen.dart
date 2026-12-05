@@ -31,6 +31,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoadingData = false;
   UserModel? _userModel;
   Map<String, dynamic> _walletData = {'balance': 0, 'currency': 'ج.م'};
+  bool _walletLoadFailed = false;
   String? _avatarUrl;
 
   @override
@@ -57,6 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _avatarUrl = null;
           _isAdmin = false;
           _walletData = {'balance': 0, 'currency': 'ج.م'};
+          _walletLoadFailed = false;
           _isLoadingData = nextUser != null;
         }
       });
@@ -143,9 +145,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
         if (walletRes != null) {
           _walletData = walletRes;
+        } else {
+          _walletData = {'balance': 0, 'currency': 'ج.م'};
         }
-      } catch (_) {
+        _walletLoadFailed = false;
+      } catch (error) {
+        debugPrint('تعذر تحميل رصيد المحفظة: $error');
         _walletData = {'balance': 0, 'currency': 'ج.م'};
+        _walletLoadFailed = true;
       }
     } catch (_) {
       // تجاهل أخطاء الطلبات القديمة إذا تغيّر الحساب أثناء التحميل.
@@ -156,6 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       _userModel = UserModel(uid: userId, email: email, name: 'مستخدم');
       _walletData = {'balance': 0, 'currency': 'ج.م'};
+      _walletLoadFailed = true;
     } finally {
       if (mounted &&
           _currentUser?.id == userId &&
@@ -274,7 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           _buildProfileHeader(_userModel!, email),
           const SizedBox(height: 20),
-          _buildWalletCard(balance, currency),
+          _buildWalletCard(balance, currency, unavailable: _walletLoadFailed),
           const SizedBox(height: 20),
           const _SectionTitle("الإعدادات العامة"),
           _ProfileTile(
@@ -431,7 +439,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildWalletCard(num balance, String currency) {
+  Widget _buildWalletCard(num balance, String currency, {required bool unavailable}) {
     return Card(
       elevation: 0,
       color: const Color(0xFF003366),
@@ -460,7 +468,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    "$balance $currency",
+                    unavailable ? "الرصيد غير متاح حالياً" : "$balance $currency",
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
