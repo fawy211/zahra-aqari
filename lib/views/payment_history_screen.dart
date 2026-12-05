@@ -43,6 +43,11 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
             .order('created_at', ascending: false);
   }
 
+  void _retryPayments() {
+    if (!mounted) return;
+    setState(_bindPaymentsStream);
+  }
+
   @override
   void dispose() {
     _authSubscription.cancel();
@@ -91,11 +96,30 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         size: 48, color: Colors.redAccent),
                     const SizedBox(height: 12),
                     Text(
-                      "تعذر تحميل سجل العمليات المالية حالياً. حاول مرة أخرى لاحقاً.",
+                      "تعذر تحميل سجل العمليات المالية حالياً.",
                       style: const TextStyle(color: Colors.grey, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _retryPayments,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('إعادة المحاولة'),
+                    ),
                   ],
+                ),
+              ),
+            );
+          }
+
+          if (_userId == null) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'سجّل الدخول لعرض سجل العمليات المالية.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
               ),
             );
