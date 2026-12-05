@@ -121,11 +121,13 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         );
         Navigator.pop(context, updatedModel);
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint("تعذر تحديث الإعلان: $e");
+      debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text("تعذر تحديث الإعلان حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
+          const SnackBar(
+            content: Text("تعذر تحديث الإعلان حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
@@ -203,6 +205,15 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
                 keyboardType: TextInputType.number,
                 decoration:
                     _inputDecoration("عدد الغرف", Icons.meeting_room_rounded),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty) return null;
+                  final rooms = int.tryParse(text);
+                  if (rooms == null || rooms < 0) {
+                    return "أدخل عدد غرف صحيحاً";
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 32),
               SizedBox(
