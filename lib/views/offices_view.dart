@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/Office_Model.dart';
 import '../services/Office_Service.dart';
+import 'office_profile_view.dart';
 
 class OfficesView extends StatefulWidget {
   const OfficesView({super.key});
@@ -165,6 +166,21 @@ class _OfficesViewState extends State<OfficesView> {
               return _OfficeCard(
                 office: office,
                 onCall: () => _makePhoneCall(context, office.phone),
+                onOpen: () {
+                  final officeId = office.id;
+                  if (officeId == null || officeId.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('بيانات المكتب غير مكتملة لفتح الملف الشخصي')),
+                    );
+                    return;
+                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => OfficeProfileView(officeId: officeId),
+                    ),
+                  );
+                },
               );
             },
           );
@@ -177,8 +193,9 @@ class _OfficesViewState extends State<OfficesView> {
 class _OfficeCard extends StatelessWidget {
   final OfficeModel office;
   final VoidCallback onCall;
+  final VoidCallback onOpen;
 
-  const _OfficeCard({required this.office, required this.onCall});
+  const _OfficeCard({required this.office, required this.onCall, required this.onOpen});
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +215,10 @@ class _OfficeCard extends StatelessWidget {
       ),
       elevation: 0,
       color: Colors.white,
-      child: Padding(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onOpen,
+        child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
@@ -268,6 +288,7 @@ class _OfficeCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
