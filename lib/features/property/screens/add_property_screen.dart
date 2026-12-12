@@ -182,6 +182,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         'floor': 'الطابق',
         'utilities': 'المرافق العامة',
         'amenties': 'الكماليات',
+        'soil_type': 'نوع التربة',
+        'irrigation_system': 'نظام الرى',
       };
       final fieldLabel = fieldLabels[fieldKey] ?? fieldKey;
       return fields.contains(fieldLabel) || fields.contains(fieldKey);
@@ -297,8 +299,12 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         if (_isAgriculturalLand) ...{
           'agricultural_activity': _selectedAgriculturalActivity ?? '',
           'النشاط الزراعي': _selectedAgriculturalActivity ?? '',
+        },
+        if (_isFieldEnabled('soil_type')) ...{
           'soil_type': _selectedSoilType ?? '',
           'نوع التربة': _selectedSoilType ?? '',
+        },
+        if (_isFieldEnabled('irrigation_system')) ...{
           'irrigation_system': _selectedIrrigationSystem ?? '',
           'نظام الري': _selectedIrrigationSystem ?? '',
         }
@@ -329,9 +335,10 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
             : <String>[],
         'agricultural_activity':
             _isAgriculturalLand ? (_selectedAgriculturalActivity ?? '') : '',
-        'soil_type': _isAgriculturalLand ? (_selectedSoilType ?? '') : '',
-        'irrigation_system':
-            _isAgriculturalLand ? (_selectedIrrigationSystem ?? '') : '',
+        'soil_type': _isFieldEnabled('soil_type') ? (_selectedSoilType ?? '') : '',
+        'irrigation_system': _isFieldEnabled('irrigation_system')
+            ? (_selectedIrrigationSystem ?? '')
+            : '',
         'gov': govVal,
         'city': cityVal,
         'street': _streetController.text.trim(),
@@ -697,6 +704,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                 validator: (val) => val == null ? 'يرجى تحديد النشاط' : null,
               ),
               const SizedBox(height: 16),
+            ],
+            if (_isFieldEnabled('soil_type')) ...[
               DropdownButtonFormField<String>(
                 value: _selectedSoilType,
                 decoration: _customInputDecoration(labelText: "نوع التربة"),
@@ -711,6 +720,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                     val == null ? 'يرجى تحديد نوع التربة' : null,
               ),
               const SizedBox(height: 16),
+            ],
+            if (_isFieldEnabled('irrigation_system')) ...[
               DropdownButtonFormField<String>(
                 value: _selectedIrrigationSystem,
                 decoration: _customInputDecoration(labelText: "نظام الري"),
