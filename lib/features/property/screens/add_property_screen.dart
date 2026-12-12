@@ -133,9 +133,17 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
     super.dispose();
   }
 
-  bool get _isLandProperty =>
-      _selectedType != null &&
-      (_selectedType!.contains('أرض') || _selectedType!.contains('زرع'));
+  bool get _isLandProperty {
+    final type = _selectedType;
+    if (type == null) return false;
+    final normalizedType = type
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا');
+    return normalizedType.contains('ارض') ||
+        normalizedType.contains('اراض') ||
+        normalizedType.contains('زرع');
+  }
 
   bool get _isResidential =>
       _selectedMainCategory == 'residential' ||
@@ -143,17 +151,20 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
           _selectedMainCategory!.toLowerCase().contains('سكني'));
 
   bool get _isAgriculturalLand {
-    bool isMainAgricultural = _selectedMainCategory == 'agricultural' ||
-        (_selectedMainCategory != null &&
-            (_selectedMainCategory!.toLowerCase().contains('زراعى') ||
-                _selectedMainCategory!.toLowerCase().contains('زراعي')));
+    final mainCategory = _selectedMainCategory ?? '';
+    final type = _selectedType ?? '';
+    final normalizedType = type
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا');
+    final isMainAgricultural = mainCategory == 'agricultural' ||
+        mainCategory.contains('زراعى') ||
+        mainCategory.contains('زراعي');
+    final isAgriculturalLandType =
+        normalizedType.contains('ارض زراعية') ||
+        normalizedType.contains('اراض زراعية');
 
-    bool isSubAgriculturalType = _selectedType != null &&
-        (_selectedType!.contains('أراضي زراعية') ||
-            _selectedType!.contains('ارض زراعية') ||
-            _selectedType!.contains('أراضى زراعية'));
-
-    return isMainAgricultural && isSubAgriculturalType;
+    return isMainAgricultural && isAgriculturalLandType;
   }
 
   bool _isFieldEnabled(String fieldKey) {
