@@ -160,7 +160,7 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
       // 1. رفع الصور إلى Bucket الخاص بالصور (property_images)
       for (String path in imagePaths) {
         final String fileName =
-            '$userFolder/images/${DateTime.now().millisecondsSinceEpoch}_${path.split('/').last}';
+            '$userFolder/images/${DateTime.now().microsecondsSinceEpoch}_${path.split('/').last}';
 
         if (kIsWeb) {
           final bytes = await XFile(path).readAsBytes();
@@ -185,7 +185,7 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
       if (localVideoPath.isNotEmpty && !localVideoPath.startsWith('http')) {
         if (kIsWeb) {
           final String videoName =
-              '$userFolder/videos/${DateTime.now().millisecondsSinceEpoch}_video.mp4';
+              '$userFolder/videos/${DateTime.now().microsecondsSinceEpoch}_video.mp4';
           final bytes = await XFile(localVideoPath).readAsBytes();
           await supabase.storage
               .from('property_Videos')
@@ -216,7 +216,7 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
                   : videoFile;
 
           final String videoName =
-              '$userFolder/videos/${DateTime.now().millisecondsSinceEpoch}_video.mp4';
+              '$userFolder/videos/${DateTime.now().microsecondsSinceEpoch}_video.mp4';
 
           await supabase.storage
               .from('property_Videos')
