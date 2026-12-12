@@ -196,6 +196,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
         Navigator.pop(context, true); // إرجاع true لتحديث الشاشة السابقة
       } catch (e) {
+        debugPrint('تعذر حفظ تعديلات الملف الشخصي: $e');
         // حذف الصورة الجديدة فقط إذا فشل تحديث ملف المستخدم.
         if (uploadedAvatarPath != null) {
           try {
