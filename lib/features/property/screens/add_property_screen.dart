@@ -280,6 +280,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         'طريقة التواصل': _contactMethod ?? '',
         'phone': _phoneController.text.trim(),
         'رقم الهاتف': _phoneController.text.trim(),
+        if (widget.companyId != null && widget.companyId!.isNotEmpty)
+          'company_id': widget.companyId,
         if (_selectedRooms != null) ...{
           'rooms': _selectedRooms,
           'عدد الغرف': _selectedRooms,
