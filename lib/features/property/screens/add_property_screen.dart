@@ -478,7 +478,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
 
     return Scaffold(
       appBar:
-          AppBar(title: const Text("إضافة عقار (Supabase)"), centerTitle: true),
+          AppBar(title: const Text("إضافة عقار"), centerTitle: true),
       body: Form(
         key: _formKey,
         child: ListView(
