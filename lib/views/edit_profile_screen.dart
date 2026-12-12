@@ -137,20 +137,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (avatarPath != null) 'avatar_path': avatarPath,
         };
 
-        final userType = (widget.userData['user_type'] ??
-                widget.userData['account_type'] ??
-                widget.userData['accountType'] ??
-                '')
-            .toString()
-            .toLowerCase();
+        final profileTypes = [
+          widget.userData['user_type'],
+          widget.userData['account_type'],
+          widget.userData['accountType'],
+        ].map((value) => value?.toString().toLowerCase() ?? '').toSet();
         final existingCompanyName =
             (widget.userData['company_name'] ??
                     widget.userData['companyName'] ??
                     '')
                 .toString()
                 .trim();
-        final isCompanyProfile = userType == 'company' ||
-            userType == 'office' ||
+        final isCompanyProfile = profileTypes.contains('company') ||
+            profileTypes.contains('office') ||
             existingCompanyName.isNotEmpty;
 
         // إرسال القيمة حتى لو كانت فارغة يسمح بمسح اسم الشركة القديم.
@@ -208,14 +207,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userType = (widget.userData['user_type'] ??
-            widget.userData['account_type'] ??
-            widget.userData['accountType'] ??
-            '')
-        .toString()
-        .toLowerCase();
-    final bool isCompany = userType == 'company' ||
-        userType == 'office' ||
+    final profileTypes = [
+      widget.userData['user_type'],
+      widget.userData['account_type'],
+      widget.userData['accountType'],
+    ].map((value) => value?.toString().toLowerCase() ?? '').toSet();
+    final bool isCompany = profileTypes.contains('company') ||
+        profileTypes.contains('office') ||
         (widget.userData['company_name'] != null &&
             widget.userData['company_name'].toString().trim().isNotEmpty) ||
         (widget.userData['companyName'] != null &&
