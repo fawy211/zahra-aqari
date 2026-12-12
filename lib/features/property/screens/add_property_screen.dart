@@ -162,7 +162,18 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
       final categoryInfo = AppConfig.categories[_selectedType];
       if (categoryInfo == null) return false;
       final fields = categoryInfo['fields'] as List<dynamic>?;
-      return fields != null && fields.contains(fieldKey);
+      if (fields == null) return false;
+
+      // AppConfig stores field labels in Arabic, while this screen asks
+      // for stable internal keys. Translate those keys before checking.
+      const fieldLabels = <String, String>{
+        'rooms': 'عدد الغرف',
+        'floor': 'الطابق',
+        'utilities': 'المرافق العامة',
+        'amenties': 'الكماليات',
+      };
+      final fieldLabel = fieldLabels[fieldKey] ?? fieldKey;
+      return fields.contains(fieldLabel) || fields.contains(fieldKey);
     } catch (_) {
       return false;
     }
