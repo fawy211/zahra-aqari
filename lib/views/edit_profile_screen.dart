@@ -84,6 +84,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
     } catch (e) {
       debugPrint("خطأ في اختيار الصورة: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("تعذر اختيار الصورة. حاول مرة أخرى."),
+        ),
+      );
     }
   }
 
@@ -202,13 +208,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userType = widget.userData['user_type'] ?? '';
+    final userType = (widget.userData['user_type'] ??
+            widget.userData['account_type'] ??
+            widget.userData['accountType'] ??
+            '')
+        .toString()
+        .toLowerCase();
     final bool isCompany = userType == 'company' ||
         userType == 'office' ||
         (widget.userData['company_name'] != null &&
-            widget.userData['company_name'].toString().isNotEmpty) ||
+            widget.userData['company_name'].toString().trim().isNotEmpty) ||
         (widget.userData['companyName'] != null &&
-            widget.userData['companyName'].toString().isNotEmpty);
+            widget.userData['companyName'].toString().trim().isNotEmpty);
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
