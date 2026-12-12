@@ -38,7 +38,8 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
             : (widget.property.metadata['finishing']?.toString() ?? ''));
 
     final floorValue = widget.property.metadata['floor'] ??
-        widget.property.metadata['floors'];
+        widget.property.metadata['floors'] ??
+        widget.property.metadata['الطوابق'];
     _floorController = TextEditingController(
       text: floorValue is List
           ? floorValue.map((value) => value.toString()).join(', ')
@@ -80,14 +81,18 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       // 1. تحديث الـ metadata بحرص لتجنب التكرار ودمج القيم الجديدة مع القديمة نظيفة
       final updatedMetadata =
           Map<String, dynamic>.from(widget.property.metadata);
-      final floorValue = _floorController.text.trim();
+      final floorValue = _floorController.text
+          .split(',')
+          .map((value) => value.trim())
+          .where((value) => value.isNotEmpty)
+          .toList();
       final roomsValue = _roomsController.text.trim();
       final finishingValue = _finishingController.text.trim();
-      // الإصدارات السابقة كانت تحفظ الطوابق بصيغة floors كقائمة.
-      // نعتمد floor كمفتاح موحد بعد التعديل حتى لا تظهر قيم قديمة متعارضة.
-      updatedMetadata.remove('floors');
-      updatedMetadata.remove('الطوابق');
+      // حافظ على صيغة القوائم المستخدمة في شاشة الإضافة، مع تحديث
+      // المفاتيح القديمة أيضاً حتى لا تبقى قيمة طوابق قديمة متعارضة.
       updatedMetadata['floor'] = floorValue;
+      updatedMetadata['floors'] = floorValue;
+      updatedMetadata['الطوابق'] = floorValue;
       updatedMetadata['rooms'] = roomsValue;
       updatedMetadata['finishing'] = finishingValue;
 
