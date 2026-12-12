@@ -356,7 +356,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
       debugPrint("========================================");
 
       if (!mounted) return;
-      _showErrorDialog(e.toString());
+      _showErrorDialog(
+          "حدث خطأ أثناء إضافة الإعلان. راجع البيانات واتصال الإنترنت ثم حاول مرة أخرى.");
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -369,12 +370,12 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title:
-            const Text('تفاصيل الخطأ الدقيق', textDirection: TextDirection.rtl),
+            const Text('تعذر إضافة الإعلان', textDirection: TextDirection.rtl),
         content: SingleChildScrollView(
           child: Text(
             errorDetails,
             style: const TextStyle(color: Colors.red, fontSize: 13),
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
         ),
         actions: [
