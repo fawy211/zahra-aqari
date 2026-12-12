@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -121,9 +122,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           uploadedAvatarPath = storagePath;
 
           // الصور الشخصية محفوظة في مخزن خاص؛ نستخدم رابطاً مؤقتاً للمعاينة.
-          await supabase.storage
-              .from('profile_images')
-              .upload(storagePath, _selectedImageFile!);
+          final compressedImage =
+              await FlutterImageCompress.compressWithFile(
+            _selectedImageFile!.path,
+            format: CompressFormat.jpeg,
+            quality: 85,
+          );
+          if (compressedImage == null || compressedImage.isEmpty) {
+            throw Exception('تعذر تجهيز صورة الحساب للرفع.');
+          }
+
+          await supabase.storage.from('profile_images').uploadBinary(
+                storagePath,
+                compressedImage,
+                fileOptions: const FileOptions(
+                  contentType: 'image/jpeg',
+                  upsert: false,
+                ),
+              );
 
           avatarPath = storagePath;
           _currentAvatarUrl = await supabase.storage
