@@ -663,7 +663,11 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                         if (_isLandProperty) _selectedFinishing = null;
                         if (!_isAgriculturalLand) {
                           _selectedAgriculturalActivity = null;
+                        }
+                        if (!_isFieldEnabled('soil_type')) {
                           _selectedSoilType = null;
+                        }
+                        if (!_isFieldEnabled('irrigation_system')) {
                           _selectedIrrigationSystem = null;
                         }
                       }),
