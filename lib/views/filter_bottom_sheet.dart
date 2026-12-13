@@ -39,6 +39,12 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
         _normalizeCategory(widget.initialFilters['category'] ??
             widget.initialFilters['categoryCode']);
     _selectedType = widget.initialFilters['type']?.toString();
+    final initialSubTypes = _selectedMainCategory == null
+        ? <String>[]
+        : AppConfig.categorySubTypes[_selectedMainCategory] ?? <String>[];
+    if (_selectedType != null && !initialSubTypes.contains(_selectedType)) {
+      _selectedType = null;
+    }
     _selectedFinishing = _normalizeFinishing(widget.initialFilters['finishing']);
     _advertiserType = _normalizeAdvertiser(widget.initialFilters['advertiser_type']);
     _isNegotiable = _normalizeYesNo(widget.initialFilters['is_negotiable']);
@@ -217,10 +223,6 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     final availableSubTypes = _selectedMainCategory != null
         ? AppConfig.categorySubTypes[_selectedMainCategory] ?? []
         : [];
-
-    if (_selectedType != null && !availableSubTypes.contains(_selectedType)) {
-      _selectedType = null;
-    }
 
     return Container(
       constraints: BoxConstraints(
