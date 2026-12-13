@@ -161,10 +161,12 @@ class FavoritesView extends StatelessWidget {
                   final mergedData = Map<String, dynamic>.from(propData);
                   mergedData['id'] = propertyId;
                   final property = PropertyModel.fromMap(mergedData);
-                  final String imageUrl = (propData['imageUrl'] ??
-                      propData['image'] ??
-                      '')
-                  .toString();
+                  final rawImages = propData['images'];
+                  final String imageUrl = rawImages is List &&
+                          rawImages.isNotEmpty
+                      ? rawImages.first.toString()
+                      : (propData['imageUrl'] ?? propData['image'] ?? '')
+                          .toString();
 
                   return Dismissible(
                     key: Key(propertyId),
@@ -183,18 +185,20 @@ class FavoritesView extends StatelessWidget {
                         size: 28,
                       ),
                     ),
-                    onDismissed: (direction) async {
+                    confirmDismiss: (direction) async {
                       try {
                         await _service.toggleFavorite(propertyId);
+                        return true;
                       } catch (error) {
-                        if (!context.mounted) return;
+                        if (!context.mounted) return false;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                             content: Text(
                               'تعذر إزالة العقار من المفضلة. حاول مرة أخرى.',
                             ),
                           ),
                         );
+                        return false;
                       }
                     },
                     child: Container(
