@@ -74,6 +74,28 @@ class _DetailsScreenState extends State<DetailsScreen> {
     }
   }
 
+  Future<void> _toggleFavorite() async {
+    final propertyId = _currentProperty.id;
+    if (propertyId == null || propertyId.isEmpty) return;
+
+    try {
+      await _favoriteService.toggleFavorite(propertyId);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _favoriteService.isSignedOut
+                ? 'سجّل الدخول أولاً لاستخدام المفضلة.'
+                : 'تعذر تحديث المفضلة. حاول مرة أخرى.',
+          ),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   Future<void> _showReportDialog() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
@@ -526,8 +548,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                               : Icons.favorite_border_rounded,
                           color: Colors.redAccent,
                         ),
-                        onPressed: () => _favoriteService
-                            .toggleFavorite(_currentProperty.id ?? ''),
+                        onPressed: _toggleFavorite,
                       ),
                     ),
                   ),
