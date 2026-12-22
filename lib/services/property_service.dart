@@ -203,26 +203,44 @@ class PropertyService {
         throw Exception('يجب تسجيل الدخول لتعديل الإعلان.');
       }
 
-      // Allowlist: لا تسمح لهذه الخدمة بتغيير المالك أو حالة المراجعة
-      // أو التمييز أو البلاغات أو تواريخ الصلاحية.
-      // الدور وعدد الغرف جزء من metadata في نموذج العقار؛ لا نرسلها
-      // كأعمدة مستقلة حتى لا يفشل التحديث على قواعد البيانات التي لا تحتويها.
+      // Allow only user-editable property fields. Ownership, moderation,
+      // reporting, expiry and promotion fields are deliberately excluded.
+      const editableColumns = [
+        'title', 'description', 'type', 'finishing', 'price', 'area',
+        'gov', 'city', 'street', 'advertiser_type', 'phone', 'images',
+        'video', 'transaction_type', 'category', 'property_category',
+        'code', 'is_negotiable',
+      ];
       final safeData = <String, dynamic>{
-        for (final key in const ['title', 'price', 'finishing'])
+        for (final key in editableColumns)
           if (updatedData.containsKey(key)) key: updatedData[key],
       };
 
+      // Keep flexible category-specific values in metadata, while also
+      // synchronizing legacy columns that are known to exist in properties.
       final rawMetadata = updatedData['metadata'];
       final metadata = rawMetadata is Map
           ? Map<String, dynamic>.from(rawMetadata)
           : <String, dynamic>{};
-      for (final key in const ['floor', 'rooms']) {
+      for (final key in const [
+        'floor', 'rooms', 'utilities', 'amenties', 'amenities',
+        'bathrooms', 'agricultural_activity', 'soil_type',
+        'irrigation_system',
+      ]) {
         if (updatedData.containsKey(key)) {
           metadata[key] = updatedData[key];
         }
       }
       if (metadata.isNotEmpty || updatedData.containsKey('metadata')) {
         safeData['metadata'] = metadata;
+      }
+      for (final key in const [
+        'floor', 'rooms', 'utilities', 'amenties',
+        'agricultural_activity', 'soil_type', 'irrigation_system',
+      ]) {
+        if (updatedData.containsKey(key)) {
+          safeData[key] = updatedData[key];
+        }
       }
 
       if (safeData.isEmpty) {
