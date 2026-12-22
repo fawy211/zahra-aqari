@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import '../services/property_service.dart';
-// استيراد مودل البيانات الأساسي الشامل الخاص بك
-// (تأكد من تعديل مسار الاستيراد ليطابق ملف الـ PropertyModel الأساسي في مشروعك)
 import 'package:aqari_app/models/property_models.dart';
+import '../services/property_service.dart';
 
 class EditPropertyScreen extends StatefulWidget {
   final PropertyModel property;
-
   const EditPropertyScreen({super.key, required this.property});
 
   @override
@@ -15,267 +12,235 @@ class EditPropertyScreen extends StatefulWidget {
 
 class _EditPropertyScreenState extends State<EditPropertyScreen> {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _titleController;
-  late TextEditingController _priceController;
-  late TextEditingController _finishingController;
-  late TextEditingController _floorController;
-  late TextEditingController _roomsController;
+  final _service = PropertyService();
+  final Map<String, TextEditingController> _controllers = {};
+  bool _saving = false;
 
-  final PropertyService _propertyService = PropertyService();
-  bool _isLoading = false;
+  static const _baseFields = <String, String>{
+    'title': 'عنوان الإعلان',
+    'description': 'وصف الإعلان',
+    'price': 'السعر',
+    'area': 'المساحة',
+    'gov': 'المحافظة',
+    'city': 'المدينة',
+    'street': 'العنوان / الشارع',
+    'type': 'نوع العقار',
+    'finishing': 'التشطيب',
+    'advertiser_type': 'صفة المعلن',
+    'phone': 'رقم الهاتف',
+    'transaction_type': 'نوع المعاملة',
+    'is_negotiable': 'السعر قابل للتفاوض (نعم / لا)',
+  };
 
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController(text: widget.property.title);
-    _priceController =
-        TextEditingController(text: widget.property.price.toString());
-
-    // جلب القيم بشكل آمن سواء كانت مخزنة في الحقول المباشرة أو داخل الـ metadata لمنع التكرار والخلط
-    _finishingController = TextEditingController(
-        text: widget.property.finishing.isNotEmpty
-            ? widget.property.finishing
-            : (widget.property.metadata['finishing']?.toString() ?? ''));
-
-    final floorValue = widget.property.metadata['floor'] ??
-        widget.property.metadata['floors'] ??
-        widget.property.metadata['الطوابق'];
-    _floorController = TextEditingController(
-      text: floorValue is List
-          ? floorValue.map((value) => value.toString()).join(', ')
-          : (floorValue?.toString() ?? ''),
-    );
-
-    _roomsController = TextEditingController(
-        text: widget.property.metadata['rooms']?.toString() ?? '');
+    final p = widget.property;
+    final values = <String, dynamic>{
+      'title': p.title,
+      'description': p.description,
+      'price': p.price,
+      'area': p.area,
+      'gov': p.gov,
+      'city': p.city,
+      'street': p.street,
+      'type': p.type,
+      'finishing': p.finishing,
+      'advertiser_type': p.advertiserType,
+      'phone': p.phone,
+      ...p.metadata,
+    };
+    for (final entry in values.entries) {
+      _controllers[entry.key] = TextEditingController(
+        text: entry.value is List
+            ? (entry.value as List).join(', ')
+            : (entry.value?.toString() ?? ''),
+      );
+    }
+    for (final key in _baseFields.keys) {
+      _controllers.putIfAbsent(key, () => TextEditingController());
+    }
   }
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _priceController.dispose();
-    _finishingController.dispose();
-    _floorController.dispose();
-    _roomsController.dispose();
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _saveChanges() async {
-    if (!_formKey.currentState!.validate()) return;
+  String _label(String key) {
+    const labels = {
+      'floor': 'الدور / الطوابق',
+      'floors': 'الطوابق',
+      'rooms': 'عدد الغرف',
+      'bathrooms': 'عدد الحمامات',
+      'utilities': 'المرافق العامة',
+      'amenties': 'الكماليات',
+      'amenities': 'الكماليات',
+      'agricultural_activity': 'النشاط الزراعي',
+      'soil_type': 'نوع التربة',
+      'irrigation_system': 'نظام الري',
+      'rental_type': 'نوع الإيجار',
+      'rental_duration': 'مدة الإيجار',
+      'ownership': 'الملكية',
+      'licenses': 'التراخيص',
+      'delivery_specs': 'مواصفات التسليم',
+      'equipment': 'التجهيزات',
+      'property_specs': 'مواصفات العقار',
+    };
+    return labels[key] ?? key.replaceAll('_', ' ');
+  }
 
-    final propertyId = widget.property.id;
-    if (propertyId == null || propertyId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("خطأ: معرف العقار غير متوفر"),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  dynamic _metadataValue(String key, String value) {
+    final original = widget.property.metadata[key];
+    if (original is List) {
+      return value.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toList();
+    }
+    if (original is bool) return value.trim().toLowerCase() == 'نعم' || value.trim().toLowerCase() == 'true';
+    if (original is num) return num.tryParse(value.trim()) ?? value.trim();
+    return value.trim();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    final id = widget.property.id;
+    if (id == null || id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('معرّف الإعلان غير متوفر')));
       return;
     }
-
-    setState(() => _isLoading = true);
-
+    setState(() => _saving = true);
     try {
-      // 1. تحديث الـ metadata بحرص لتجنب التكرار ودمج القيم الجديدة مع القديمة نظيفة
-      final updatedMetadata =
-          Map<String, dynamic>.from(widget.property.metadata);
-      final floorValue = _floorController.text
-          .split(',')
-          .map((value) => value.trim())
-          .where((value) => value.isNotEmpty)
-          .toList();
-      final roomsValue = _roomsController.text.trim();
-      final finishingValue = _finishingController.text.trim();
-      // حافظ على صيغة القوائم المستخدمة في شاشة الإضافة، مع تحديث
-      // المفاتيح القديمة أيضاً حتى لا تبقى قيمة طوابق قديمة متعارضة.
-      updatedMetadata['floor'] = floorValue;
-      updatedMetadata['floors'] = floorValue;
-      updatedMetadata['الطوابق'] = floorValue;
-      updatedMetadata['rooms'] = roomsValue;
-      updatedMetadata['finishing'] = finishingValue;
-
-      // 2. بناء كائن المودل المحدث باستخدام دالة copyWith الموجودة في المودل الأساسي
-      final parsedPrice = double.parse(_priceController.text.trim());
-      final updatedModel = widget.property.copyWith(
-        title: _titleController.text.trim(),
-        price: parsedPrice,
-        finishing: finishingValue,
-        metadata: updatedMetadata,
-      );
-
-      // تحديث الأعمدة المباشرة والـ metadata معاً حتى لا تظهر قيم قديمة
-      // لأن PropertyModel يقرأ بعض الحقول المباشرة قبل قيم metadata.
-      await _propertyService.updateProperty(propertyId, {
-        'title': updatedModel.title,
-        'price': updatedModel.price,
-        'finishing': updatedModel.finishing,
-        'metadata': updatedMetadata,
-        'floor': floorValue,
-        'rooms': roomsValue,
-      });
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("تم تحديث الإعلان بنجاح"),
-            backgroundColor: Color(0xFF003366),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        Navigator.pop(context, updatedModel);
+      final p = widget.property;
+      final metadata = Map<String, dynamic>.from(p.metadata);
+      for (final key in p.metadata.keys) {
+        metadata[key] = _metadataValue(key, _controllers[key]?.text ?? '');
       }
-    } catch (e, stackTrace) {
-      debugPrint("تعذر تحديث الإعلان: $e");
-      debugPrintStack(stackTrace: stackTrace);
+      final updated = <String, dynamic>{
+        'title': _controllers['title']!.text.trim(),
+        'description': _controllers['description']!.text.trim(),
+        'price': double.parse(_controllers['price']!.text.trim()),
+        'area': double.tryParse(_controllers['area']!.text.trim()) ?? 0,
+        'gov': _controllers['gov']!.text.trim(),
+        'city': _controllers['city']!.text.trim(),
+        'street': _controllers['street']!.text.trim(),
+        'type': _controllers['type']!.text.trim(),
+        'finishing': _controllers['finishing']!.text.trim(),
+        'advertiser_type': _controllers['advertiser_type']!.text.trim(),
+        'phone': _controllers['phone']!.text.trim(),
+        'metadata': metadata,
+      };
+      final negotiable = _controllers['is_negotiable']!.text.trim();
+      if (negotiable.isNotEmpty) {
+        updated['is_negotiable'] = negotiable == 'نعم' || negotiable.toLowerCase() == 'true';
+      }
+      for (final key in const [
+        'floor', 'rooms', 'utilities', 'amenties', 'agricultural_activity',
+        'soil_type', 'irrigation_system',
+      ]) {
+        if (_controllers.containsKey(key)) {
+          updated[key] = _metadataValue(key, _controllers[key]!.text);
+        }
+      }
+      await _service.updateProperty(id, updated);
+      final result = p.copyWith(
+        title: updated['title'] as String,
+        description: updated['description'] as String,
+        price: updated['price'] as double,
+        area: updated['area'] as double,
+        gov: updated['gov'] as String,
+        city: updated['city'] as String,
+        street: updated['street'] as String,
+        type: updated['type'] as String,
+        finishing: updated['finishing'] as String,
+        advertiserType: updated['advertiser_type'] as String,
+        phone: updated['phone'] as String,
+        metadata: metadata,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث الإعلان بنجاح')));
+      Navigator.pop(context, result);
+    } catch (e, st) {
+      debugPrint('تعذر تحديث الإعلان: $e');
+      debugPrintStack(stackTrace: st);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("تعذر تحديث الإعلان حالياً. تحقق من الاتصال والصلاحيات وحاول مرة أخرى."),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('تعذر تحديث الإعلان. راجع البيانات والاتصال ثم حاول مرة أخرى.'),
+          backgroundColor: Colors.red,
+        ));
       }
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _saving = false);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text(
-          "تعديل الإعلان",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+  Widget _field(String key, String label, {bool multiline = false, TextInputType? keyboard}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextFormField(
+        controller: _controllers.putIfAbsent(key, () => TextEditingController()),
+        keyboardType: keyboard ?? (multiline ? TextInputType.multiline : TextInputType.text),
+        minLines: multiline ? 3 : 1,
+        maxLines: multiline ? 5 : 1,
+        textDirection: TextDirection.rtl,
+        decoration: InputDecoration(
+          labelText: label,
+          alignLabelWithHint: multiline,
+          filled: true,
+          fillColor: Colors.white,
+          prefixIcon: const Icon(Icons.edit_outlined, color: Color(0xFF003366)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
         ),
-        backgroundColor: const Color(0xFF003366),
-        centerTitle: true,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              const Text(
-                "قم بتعديل بيانات الإعلان لتظهر للمستخدمين بشكل دقيق",
-                style: TextStyle(color: Colors.grey, fontSize: 13),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              TextFormField(
-                controller: _titleController,
-                decoration:
-                    _inputDecoration("عنوان العقار", Icons.title_rounded),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? "يرجى إدخال العنوان"
-                    : null,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _priceController,
-                keyboardType: TextInputType.number,
-                decoration:
-                    _inputDecoration("السعر", Icons.attach_money_rounded),
-                validator: (value) {
-                  final parsed = double.tryParse(value?.trim() ?? '');
-                  if (parsed == null || !parsed.isFinite || parsed <= 0) {
-                    return "أدخل سعراً رقمياً أكبر من صفر";
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _finishingController,
-                decoration: _inputDecoration(
-                    "التشطيب (مثال: سوبر لوكس)", Icons.check_circle_outline),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _floorController,
-                decoration: _inputDecoration("الدور", Icons.layers_rounded),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _roomsController,
-                keyboardType: TextInputType.number,
-                decoration:
-                    _inputDecoration("عدد الغرف", Icons.meeting_room_rounded),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  if (text.isEmpty) return null;
-                  final rooms = int.tryParse(text);
-                  if (rooms == null || rooms < 0) {
-                    return "أدخل عدد غرف صحيحاً";
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF003366),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: _isLoading ? null : _saveChanges,
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.5,
-                          ),
-                        )
-                      : const Text(
-                          "حفظ التعديلات",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        validator: key == 'title' ? (v) => v == null || v.trim().isEmpty ? 'يرجى إدخال عنوان الإعلان' : null
+          : key == 'price' ? (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'أدخل سعراً صحيحاً أكبر من صفر' : null; }
+          : null,
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-      prefixIcon: Icon(icon, color: const Color(0xFF003366)),
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
+  @override
+  Widget build(BuildContext context) {
+    final metadataKeys = widget.property.metadata.keys.toList()..sort();
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      appBar: AppBar(
+        title: const Text('تعديل الإعلان', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: const Color(0xFF003366),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF003366), width: 1.5),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text('عدّل بيانات إعلانك، وسيتم الاحتفاظ بالصور والفيديو والحالة الحالية للإعلان.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 22),
+            ..._baseFields.entries.map((e) => _field(
+              e.key, e.value,
+              multiline: e.key == 'description',
+              keyboard: e.key == 'price' || e.key == 'area' ? const TextInputType.numberWithOptions(decimal: true) : null,
+            )),
+            if (metadataKeys.isNotEmpty) ...[
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('بيانات وتفاصيل العقار', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF003366))),
+              ),
+              ...metadataKeys.where((k) => !_baseFields.containsKey(k)).map((key) => _field(key, _label(key), multiline: true)),
+            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 54,
+              child: ElevatedButton(
+                onPressed: _saving ? null : _save,
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF003366), foregroundColor: Colors.white),
+                child: _saving ? const CircularProgressIndicator(color: Colors.white) : const Text('حفظ التعديلات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
