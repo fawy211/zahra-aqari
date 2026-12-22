@@ -81,6 +81,9 @@ class PropertyModel {
     addDirect('rooms', data['rooms']);
     addDirect('utilities', data['utilities']);
     addDirect('amenties', data['amenties']);
+    addDirect('agricultural_activity', data['agricultural_activity']);
+    addDirect('soil_type', data['soil_type']);
+    addDirect('irrigation_system', data['irrigation_system']);
     addDirect('amenities', data['amenities']);
     addDirect('bathrooms', data['bathrooms']);
     addDirect('is_negotiable', data['is_negotiable']);
