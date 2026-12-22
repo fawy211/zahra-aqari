@@ -188,6 +188,19 @@ class PropertyMapper {
       case 'is_furnished':
       case 'مفروش':
         return 'is_furnished';
+      case 'agricultural_activity':
+      case 'agriculture_activity':
+      case 'النشاط_الزراعي':
+      case 'النشاط الزراعي':
+        return 'agricultural_activity';
+      case 'soil_type':
+      case 'نوع_التربة':
+      case 'نوع التربة':
+        return 'soil_type';
+      case 'irrigation_system':
+      case 'نظام_الري':
+      case 'نظام الري':
+        return 'irrigation_system';
       default:
         return normalized;
     }
@@ -219,6 +232,12 @@ class PropertyMapper {
         return 'قابل للتفاوض';
       case 'is_furnished':
         return 'مفروش';
+      case 'agricultural_activity':
+        return 'النشاط الزراعي';
+      case 'soil_type':
+        return 'نوع التربة';
+      case 'irrigation_system':
+        return 'نظام الري';
       default:
         return key;
     }
