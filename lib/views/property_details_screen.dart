@@ -772,20 +772,47 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   ),
                 ],
               )
-            : ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFC5A059),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 52),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  elevation: 0,
-                ),
-                icon: const Icon(Icons.forum_rounded),
-                label: const Text("تواصل مع المعلن",
-                    style:
-                        TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                onPressed: () => _showContactOptions(context),
+            : Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF003366),
+                        side: const BorderSide(color: Color(0xFF003366)),
+                        minimumSize: const Size(double.infinity, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      icon: const Icon(Icons.call_rounded),
+                      label: const Text(
+                        "التواصل مع المالك",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: () => _showContactOptions(context),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFC5A059),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        elevation: 0,
+                      ),
+                      icon: const Icon(Icons.chat_rounded),
+                      label: const Text(
+                        "محادثة",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: _openOwnerChat,
+                    ),
+                  ),
+                ],
               ),
       ),
     );
