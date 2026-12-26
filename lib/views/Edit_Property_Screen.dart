@@ -233,7 +233,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       debugPrint('تعذر تحديث الإعلان: $e');
       debugPrintStack(stackTrace: st);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(_text('تعذر تحديث الإعلان. راجع البيانات والاتصال ثم حاول مرة أخرى.', 'Could not update the listing. Check the details and your connection, then try again.')),
           backgroundColor: Colors.red,
         ));
@@ -312,8 +312,8 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
               keyboard: e.key == 'price' || e.key == 'area' ? const TextInputType.numberWithOptions(decimal: true) : null,
             )),
             if (metadataKeys.isNotEmpty) ...[
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(_text('بيانات وتفاصيل العقار', 'Property details'), textAlign: TextAlign.start, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF003366))),
               ),
               ...metadataKeys.where((k) => !_baseFields.containsKey(k)).map((key) => key == 'area_unit' ? _areaUnitField() : _field(
