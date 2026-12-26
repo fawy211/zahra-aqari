@@ -279,7 +279,6 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         'area': areaVal,
         'المساحة': areaVal,
         if (_isAgriculturalCategory) 'area_unit': _selectedAreaUnit,
-        if (_isAgriculturalCategory) 'وحدة المساحة': _selectedAreaUnit,
         'price': priceVal,
         'السعر': priceVal,
         'advertiser_type': _advertiserType ?? '',
@@ -300,10 +299,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
           'floors': _selectedFloors,
           'الطوابق': _selectedFloors,
         },
-        if (_selectedFloors.contains('more_than_10')) ...{
+        if (_selectedFloors.contains('more_than_10'))
           'floor_over_10': int.tryParse(_floorOverTenController.text.trim()),
-          'رقم الدور فوق العاشر': int.tryParse(_floorOverTenController.text.trim()),
-        },
         if (_selectedUtilities.isNotEmpty) ...{
           'utilities': _selectedUtilities,
           'المرافق': _selectedUtilities,
