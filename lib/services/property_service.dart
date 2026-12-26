@@ -225,7 +225,7 @@ class PropertyService {
       for (final key in const [
         'floor', 'rooms', 'utilities', 'amenties', 'amenities',
         'bathrooms', 'agricultural_activity', 'soil_type',
-        'irrigation_system',
+        'irrigation_system', 'area_unit', 'floor_over_10',
       ]) {
         if (updatedData.containsKey(key)) {
           metadata[key] = updatedData[key];
