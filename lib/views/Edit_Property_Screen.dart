@@ -70,6 +70,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         p.categoryCode.toString().contains('زراعي') ||
         p.type.contains('زراعية') || p.type.contains('اراض زراعية');
     final values = <String, dynamic>{
+      ...p.metadata,
       'title': p.title,
       'description': p.description,
       'price': p.price,
@@ -82,7 +83,6 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       'advertiser_type': p.advertiserType,
       'phone': p.phone,
       if (isAgricultural) 'area_unit': p.metadata['area_unit'] ?? 'فدان',
-      ...p.metadata,
     };
     for (final entry in values.entries) {
       final rawText = entry.value is List ? (entry.value as List).join(', ') : (entry.value?.toString() ?? '');
@@ -102,6 +102,20 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
     }
     super.dispose();
   }
+
+  // مفاتيح قديمة/مترجمة تُخزَّن بجانب الحقول الأساسية للتوافق مع الإصدارات السابقة.
+  // لا نعرضها مرة ثانية في شاشة التعديل؛ تبقى محفوظة داخل metadata.
+  static const Set<String> _metadataAliases = {
+    'governorate', 'المحافظة', 'city', 'المدينة', 'street', 'الشارع',
+    'property_type', 'نوع العقار', 'finishing', 'التشطيب', 'area', 'المساحة',
+    'price', 'السعر', 'advertiser_type', 'صفة المعلن', 'phone', 'رقم الهاتف',
+    'is_negotiable', 'قابل للتفاوض', 'طريقة التواصل',
+  };
+
+  static const Set<String> _multilineMetadata = {
+    'agricultural_activity', 'soil_type', 'irrigation_system',
+    'licenses', 'delivery_specs', 'equipment', 'property_specs',
+  };
 
   String _label(String key) {
     const arabic = <String, String>{
@@ -126,7 +140,6 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       'property_specs': 'مواصفات العقار',
       'contact_method': 'طريقة التواصل',
       'is_furnished': 'مفروش',
-      'code': 'كود الإعلان',
     };
     const english = <String, String>{
       'floor': 'Floor',
@@ -150,7 +163,6 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       'property_specs': 'Property specifications',
       'contact_method': 'Contact method',
       'is_furnished': 'Furnished',
-      'code': 'Listing code',
     };
     final fallback = arabic[key] ?? key.replaceAll('_', ' ');
     return _isEnglish ? (english[key] ?? fallback) : fallback;
@@ -316,10 +328,21 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(_text('بيانات وتفاصيل العقار', 'Property details'), textAlign: TextAlign.start, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF003366))),
               ),
-              ...metadataKeys.where((k) => !_baseFields.containsKey(k)).map((key) => key == 'area_unit' ? _areaUnitField() : _field(
-                key, _label(key), multiline: key != 'floor_over_10',
-                keyboard: key == 'floor_over_10' ? TextInputType.number : null,
-              )),
+              ...metadataKeys
+                  .where((k) => !_baseFields.containsKey(k) &&
+                      !_metadataAliases.contains(k) &&
+                      k != 'code' &&
+                      _controllers[k]?.text.trim().isNotEmpty == true)
+                  .map((key) => key == 'area_unit'
+                      ? _areaUnitField()
+                      : _field(
+                          key,
+                          _label(key),
+                          multiline: _multilineMetadata.contains(key),
+                          keyboard: key == 'floor_over_10'
+                              ? TextInputType.number
+                              : null,
+                        )),
             ],
             const SizedBox(height: 12),
             SizedBox(
