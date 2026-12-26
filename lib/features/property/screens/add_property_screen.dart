@@ -865,7 +865,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                 const SizedBox(height: 16),
               ],
             ],
-            if (_isResidential || _isFieldEnabled('utilities'))[
+            if (_isResidential || _isFieldEnabled('utilities')) ...[
               InkWell(
                 onTap: () => _showMultiSelectDialog(
                     title: 'اختر المرافق العامة',
