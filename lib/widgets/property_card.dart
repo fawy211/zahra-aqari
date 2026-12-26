@@ -5,6 +5,7 @@ class PropertyCard extends StatelessWidget {
   final String price;
   final String location;
   final String area;
+  final String areaUnit;
   final String type;
   final List<String> features; // هذه تبقى كما هي للميزات الإضافية
   final String? imageUrl;
@@ -15,6 +16,7 @@ class PropertyCard extends StatelessWidget {
     required this.price,
     required this.location,
     required this.area,
+    this.areaUnit = 'م²',
     required this.type,
     required this.features,
     this.imageUrl,
@@ -96,7 +98,7 @@ class PropertyCard extends StatelessWidget {
                   spacing: 10,
                   runSpacing: 5,
                   children: [
-                    _featureChip(Icons.square_foot, "$area م²"),
+                    _featureChip(Icons.square_foot, "$area $areaUnit"),
                     ...features
                         .map((f) => _featureChip(Icons.check_circle_outline, f))
                         .toList(),
