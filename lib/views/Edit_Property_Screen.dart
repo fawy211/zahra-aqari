@@ -85,7 +85,9 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       if (isAgricultural) 'area_unit': p.metadata['area_unit'] ?? 'فدان',
     };
     for (final entry in values.entries) {
-      final rawText = entry.value is List ? (entry.value as List).join(', ') : (entry.value?.toString() ?? '');
+      final rawText = entry.value is List
+          ? (entry.value as List).join(', ')
+          : _displayMetadataValue(entry.key, entry.value);
       _controllers[entry.key] = TextEditingController(
         text: entry.key == 'price' ? formatGroupedNumber(rawText) : rawText,
       );
@@ -168,7 +170,35 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
     return _isEnglish ? (english[key] ?? fallback) : fallback;
   }
 
+  String _displayMetadataValue(String key, dynamic value) {
+    final raw = value?.toString() ?? '';
+    if (key == 'contact_method') {
+      const labels = {
+        'all': ['جميع وسائل التواصل', 'All contact methods'],
+        'whatsapp': ['واتساب', 'WhatsApp'],
+        'call': ['اتصال هاتفي', 'Phone call'],
+        'chat': ['محادثة داخل التطبيق', 'In-app chat'],
+      };
+      final pair = labels[raw.toLowerCase()];
+      if (pair != null) return pair[_isEnglish ? 1 : 0];
+    }
+    return raw;
+  }
+
   dynamic _metadataValue(String key, String value) {
+    if (key == 'contact_method') {
+      const reverse = {
+        'جميع وسائل التواصل': 'all',
+        'all contact methods': 'all',
+        'واتساب': 'whatsapp',
+        'whatsapp': 'whatsapp',
+        'اتصال هاتفي': 'call',
+        'phone call': 'call',
+        'محادثة داخل التطبيق': 'chat',
+        'in-app chat': 'chat',
+      };
+      return reverse[value.trim().toLowerCase()] ?? value.trim();
+    }
     final original = widget.property.metadata[key];
     if (original is List) {
       return value.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toList();
