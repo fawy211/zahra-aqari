@@ -66,6 +66,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
       case 'area':
       case 'المساحة':
         return 'المساحة';
+      case 'area_unit':
+        return 'وحدة المساحة';
+      case 'floor_over_10':
+        return 'رقم الدور';
       case 'price':
       case 'السعر':
         return 'السعر';
@@ -252,6 +256,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
     final String propertyType =
         PropertyMapper.displayValue(_currentProperty.type);
     final String propertyArea = _currentProperty.area.toStringAsFixed(0);
+    final rawAreaUnit = _currentProperty.metadata['area_unit']?.toString().trim();
+    final isAgriculturalLand = _currentProperty.type.contains('زراعية') || _currentProperty.type.contains('اراض زراعية');
+    final String propertyAreaUnit = (rawAreaUnit == null || rawAreaUnit.isEmpty) ? (isAgriculturalLand ? 'فدان' : 'م²') : rawAreaUnit;
 
     final List<MapEntry<String, String>> detailsList = [];
     final Set<String> addedKeys = {};
@@ -319,6 +326,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         firstMetadataValue(
             ['amenities', 'amenties', 'amenity', 'الكماليات']),
         valueKey: 'amenities');
+    addDetail('رقم الدور', firstMetadataValue(['floor_over_10', 'رقم الدور فوق العاشر']), valueKey: 'floor_over_10');
     addDetail('قابل للتفاوض',
         firstMetadataValue(
             ['is_negotiable', 'قابل للتفاوض', 'قابل_للتفاوض']),
@@ -343,6 +351,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
         'category_code',
         'property_category',
         'area',
+        'area_unit',
+        'وحدة المساحة',
         'price',
         'title',
         'description',
@@ -366,6 +376,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
         'عدد الغرف',
         'floor',
         'floors',
+        'floor_over_10',
+        'رقم الدور فوق العاشر',
         'الطابق',
         'الطوابق',
         'owner_id',
@@ -595,7 +607,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                             if (propertyArea.isNotEmpty &&
                                 propertyArea != '0.0')
                               _buildQuickFeature(Icons.square_foot_rounded,
-                                  "المساحة", "$propertyArea م²"),
+                                  "المساحة", "$propertyArea $propertyAreaUnit"),
                           ],
                         ),
                       ),
