@@ -32,10 +32,20 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
     'is_negotiable': 'السعر قابل للتفاوض (نعم / لا)',
   };
 
+  bool get _isAgriculturalProperty {
+    final p = widget.property;
+    return p.categoryCode == 'agricultural' ||
+        p.categoryCode.toString().contains('زراعي') ||
+        p.type.contains('زراعية') || p.type.contains('اراض زراعية');
+  }
+
   @override
   void initState() {
     super.initState();
     final p = widget.property;
+    final isAgricultural = p.categoryCode == 'agricultural' ||
+        p.categoryCode.toString().contains('زراعي') ||
+        p.type.contains('زراعية') || p.type.contains('اراض زراعية');
     final values = <String, dynamic>{
       'title': p.title,
       'description': p.description,
@@ -48,6 +58,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       'finishing': p.finishing,
       'advertiser_type': p.advertiserType,
       'phone': p.phone,
+      if (isAgricultural) 'area_unit': p.metadata['area_unit'] ?? 'فدان',
       ...p.metadata,
     };
     for (final entry in values.entries) {
@@ -116,6 +127,9 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       final metadata = Map<String, dynamic>.from(p.metadata);
       for (final key in p.metadata.keys) {
         metadata[key] = _metadataValue(key, _controllers[key]?.text ?? '');
+      }
+      if (_isAgriculturalProperty) {
+        metadata['area_unit'] = _controllers['area_unit']?.text ?? 'فدان';
       }
       final updated = <String, dynamic>{
         'title': _controllers['title']!.text.trim(),
@@ -202,7 +216,11 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final metadataKeys = widget.property.metadata.keys.toList()..sort();
+    final metadataKeys = widget.property.metadata.keys.toList();
+    if (_isAgriculturalProperty && !metadataKeys.contains('area_unit')) {
+      metadataKeys.add('area_unit');
+    }
+    metadataKeys.sort();
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
