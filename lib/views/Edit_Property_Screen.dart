@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:aqari_app/models/property_models.dart';
 import '../services/property_service.dart';
+import '../utils/number_formatters.dart';
 
 class EditPropertyScreen extends StatefulWidget {
   final PropertyModel property;
@@ -62,10 +63,9 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       ...p.metadata,
     };
     for (final entry in values.entries) {
+      final rawText = entry.value is List ? (entry.value as List).join(', ') : (entry.value?.toString() ?? '');
       _controllers[entry.key] = TextEditingController(
-        text: entry.value is List
-            ? (entry.value as List).join(', ')
-            : (entry.value?.toString() ?? ''),
+        text: entry.key == 'price' ? formatGroupedNumber(rawText) : rawText,
       );
     }
     for (final key in _baseFields.keys) {
@@ -93,6 +93,8 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       'agricultural_activity': 'النشاط الزراعي',
       'soil_type': 'نوع التربة',
       'irrigation_system': 'نظام الري',
+      'area_unit': 'وحدة المساحة',
+      'floor_over_10': 'رقم الدور (أكثر من 10)',
       'rental_type': 'نوع الإيجار',
       'rental_duration': 'مدة الإيجار',
       'ownership': 'الملكية',
@@ -110,7 +112,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       return value.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toList();
     }
     if (original is bool) return value.trim().toLowerCase() == 'نعم' || value.trim().toLowerCase() == 'true';
-    if (original is num) return num.tryParse(value.trim()) ?? value.trim();
+    if (original is num) return parseGroupedNumber(value) ?? value.trim();
     return value.trim();
   }
 
@@ -134,7 +136,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       final updated = <String, dynamic>{
         'title': _controllers['title']!.text.trim(),
         'description': _controllers['description']!.text.trim(),
-        'price': double.parse(_controllers['price']!.text.trim()),
+        'price': parseGroupedNumber(_controllers['price']!.text)!,
         'area': double.tryParse(_controllers['area']!.text.trim()) ?? 0,
         'gov': _controllers['gov']!.text.trim(),
         'city': _controllers['city']!.text.trim(),
@@ -207,9 +209,25 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
         ),
+        inputFormatters: key == 'price' ? [ThousandsSeparatorInputFormatter()] : null,
         validator: key == 'title' ? (v) => v == null || v.trim().isEmpty ? 'يرجى إدخال عنوان الإعلان' : null
-          : key == 'price' ? (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'أدخل سعراً صحيحاً أكبر من صفر' : null; }
+          : key == 'price' ? (v) { final n = parseGroupedNumber(v); return n == null || !n.isFinite || n <= 0 ? 'أدخل سعراً صحيحاً أكبر من صفر' : null; }
           : null,
+      ),
+    );
+  }
+
+  Widget _areaUnitField() {
+    const units = ['فدان', 'قيراط', 'سهم', 'م²'];
+    final controller = _controllers.putIfAbsent('area_unit', () => TextEditingController(text: 'فدان'));
+    final selected = units.contains(controller.text) ? controller.text : 'فدان';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: DropdownButtonFormField<String>(
+        value: selected,
+        decoration: const InputDecoration(labelText: 'وحدة المساحة', border: OutlineInputBorder()),
+        items: units.map((unit) => DropdownMenuItem(value: unit, child: Text(unit == 'م²' ? 'متر مربع' : unit))).toList(),
+        onChanged: (value) { if (value != null) controller.text = value; },
       ),
     );
   }
@@ -246,7 +264,10 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Text('بيانات وتفاصيل العقار', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF003366))),
               ),
-              ...metadataKeys.where((k) => !_baseFields.containsKey(k)).map((key) => _field(key, _label(key), multiline: true)),
+              ...metadataKeys.where((k) => !_baseFields.containsKey(k)).map((key) => key == 'area_unit' ? _areaUnitField() : _field(
+                key, _label(key), multiline: key != 'floor_over_10',
+                keyboard: key == 'floor_over_10' ? TextInputType.number : null,
+              )),
             ],
             const SizedBox(height: 12),
             SizedBox(
