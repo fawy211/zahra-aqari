@@ -92,6 +92,7 @@ class PropertyMapper {
     'for_sale': 'للبيع',
     'for_rent': 'للإيجار',
     'ground': 'الأرضي',
+    'more_than_10': 'أكثر من 10 أدوار',
     'basement': 'البدروم',
     'mezzanine': 'الميزانين',
     'yes': 'نعم',
@@ -121,6 +122,7 @@ class PropertyMapper {
     'air_conditioning': 'تكييف',
     'ac': 'تكييف',
     'furnished': 'مفروش',
+    'intercom': 'إنتركم',
   };
 
   static final Map<String, String> utilities = {
@@ -242,6 +244,10 @@ class PropertyMapper {
         return 'نوع التربة';
       case 'irrigation_system':
         return 'نظام الري';
+      case 'area_unit':
+        return 'وحدة المساحة';
+      case 'floor_over_10':
+        return 'رقم الدور (أكثر من 10)';
       default:
         return key;
     }
