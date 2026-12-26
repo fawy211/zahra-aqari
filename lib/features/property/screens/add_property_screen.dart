@@ -2,6 +2,7 @@ import 'package:aqari_app/features/property/config/app_config.dart';
 import 'package:aqari_app/features/property/providers/property_provider.dart';
 import 'package:aqari_app/models/property_models.dart';
 import 'package:aqari_app/utils/constants_data.dart';
+import 'package:aqari_app/utils/number_formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _streetController = TextEditingController();
+  final TextEditingController _floorOverTenController = TextEditingController();
 
   String? _selectedGov;
   String? _selectedMainCategory;
@@ -36,6 +38,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
   String? _selectedAgriculturalActivity;
   String? _selectedSoilType;
   String? _selectedIrrigationSystem;
+  String _selectedAreaUnit = 'فدان';
 
   final List<String> _selectedFloors = [];
   final List<String> _selectedUtilities = [];
@@ -80,6 +83,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
     '8': 'الدور الثامن',
     '9': 'الدور التاسع',
     '10': 'الدور العاشر',
+    'more_than_10': 'أكثر من 10 أدوار (حدد رقم الدور)',
     'roof': 'الروف / الأخير',
   };
 
@@ -99,6 +103,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
     'heating': 'تدفئة',
     'ac': 'تكييف',
     'central_ac': 'تكييف مركزى',
+    'intercom': 'انتركم',
   };
 
   InputDecoration _customInputDecoration({
@@ -130,6 +135,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
     _phoneController.dispose();
     _cityController.dispose();
     _streetController.dispose();
+    _floorOverTenController.dispose();
     super.dispose();
   }
 
@@ -144,6 +150,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         normalizedType.contains('اراض') ||
         normalizedType.contains('زرع');
   }
+
+  bool get _isAgriculturalCategory => _selectedMainCategory == 'agricultural';
 
   bool get _isResidential =>
       _selectedMainCategory == 'residential' ||
@@ -247,7 +255,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
           : (_selectedMainCategory ?? '');
 
       final double priceVal =
-          double.tryParse(_priceController.text.trim()) ?? 0.0;
+          parseGroupedNumber(_priceController.text) ?? 0.0;
       final double areaVal =
           double.tryParse(_areaController.text.trim()) ?? 0.0;
 
@@ -270,6 +278,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         'التشطيب': finishingValue,
         'area': areaVal,
         'المساحة': areaVal,
+        if (_isAgriculturalCategory) 'area_unit': _selectedAreaUnit,
+        if (_isAgriculturalCategory) 'وحدة المساحة': _selectedAreaUnit,
         'price': priceVal,
         'السعر': priceVal,
         'advertiser_type': _advertiserType ?? '',
@@ -289,6 +299,10 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         if (_selectedFloors.isNotEmpty) ...{
           'floors': _selectedFloors,
           'الطوابق': _selectedFloors,
+        },
+        if (_selectedFloors.contains('more_than_10')) ...{
+          'floor_over_10': int.tryParse(_floorOverTenController.text.trim()),
+          'رقم الدور فوق العاشر': int.tryParse(_floorOverTenController.text.trim()),
         },
         if (_selectedUtilities.isNotEmpty) ...{
           'utilities': _selectedUtilities,
@@ -471,10 +485,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
         ? AppConfig.categorySubTypes[_selectedMainCategory] ?? []
         : [];
 
-    final String areaUnit =
-        (_selectedType != null && _selectedType!.contains('زراعية'))
-            ? 'فدان'
-            : 'م²';
+    final String areaUnit = _isAgriculturalCategory ? _selectedAreaUnit : 'م²';
 
     return Scaffold(
       appBar:
@@ -641,6 +652,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                   _selectedAgriculturalActivity = null;
                   _selectedSoilType = null;
                   _selectedIrrigationSystem = null;
+                  _selectedAreaUnit = 'فدان';
+                  _floorOverTenController.clear();
                   _selectedFloors.clear();
                   _selectedUtilities.clear();
                   _selectedAmenties.clear();
@@ -745,7 +758,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
             TextFormField(
               controller: _priceController,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [ThousandsSeparatorInputFormatter()],
               decoration: _customInputDecoration(
                 labelText: "السعر",
                 suffixText: "ج.م",
@@ -753,7 +766,7 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                     color: Colors.grey.shade600, fontWeight: FontWeight.bold),
               ),
               validator: (val) {
-                final parsed = double.tryParse(val?.trim() ?? '');
+                final parsed = parseGroupedNumber(val);
                 if (parsed == null || !parsed.isFinite || parsed <= 0) {
                   return 'أدخل سعراً رقمياً أكبر من صفر';
                 }
@@ -773,6 +786,20 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                   val == null ? 'يرجى تحديد حالة التفاوض' : null,
             ),
             const SizedBox(height: 16),
+            if (_isAgriculturalCategory) ...[
+              DropdownButtonFormField<String>(
+                value: _selectedAreaUnit,
+                decoration: _customInputDecoration(labelText: 'وحدة المساحة'),
+                items: const [
+                  DropdownMenuItem(value: 'فدان', child: Text('فدان')),
+                  DropdownMenuItem(value: 'قيراط', child: Text('قيراط')),
+                  DropdownMenuItem(value: 'سهم', child: Text('سهم')),
+                  DropdownMenuItem(value: 'م²', child: Text('متر مربع')),
+                ],
+                onChanged: (value) => setState(() => _selectedAreaUnit = value ?? 'فدان'),
+              ),
+              const SizedBox(height: 16),
+            ],
             TextFormField(
               controller: _areaController,
               keyboardType: TextInputType.number,
@@ -826,8 +853,22 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (_selectedFloors.contains('more_than_10')) ...[
+                TextFormField(
+                  controller: _floorOverTenController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _customInputDecoration(labelText: 'رقم الدور (أكثر من 10)'),
+                  validator: (value) {
+                    if (!_selectedFloors.contains('more_than_10')) return null;
+                    final floor = int.tryParse(value?.trim() ?? '');
+                    return floor == null || floor <= 10 ? 'أدخل رقم دور أكبر من 10' : null;
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
             ],
-            if (_isResidential || _isFieldEnabled('utilities')) ...[
+            if (_isResidential || _isFieldEnabled('utilities'))[
               InkWell(
                 onTap: () => _showMultiSelectDialog(
                     title: 'اختر المرافق العامة',
