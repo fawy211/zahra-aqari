@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:intl/intl.dart' as intl;
 
 import 'package:aqari_app/widgets/header_widget.dart';
 import 'package:aqari_app/widgets/property_card.dart';
@@ -343,6 +344,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   if (index == 0) return _buildAdBannerSection();
 
                   final property = filteredProperties[index - 1];
+                  final storedAreaUnit = property.metadata['area_unit']?.toString().trim();
+                  final isAgricultural = property.categoryCode == 'agricultural' ||
+                      property.categoryCode.toString().contains('زراعي');
+                  final areaUnit = storedAreaUnit?.isNotEmpty == true
+                      ? storedAreaUnit!
+                      : (isAgricultural ? 'فدان' : 'م²');
+                  final formattedPrice = intl.NumberFormat('#,###', 'en_US')
+                      .format(property.price);
 
                   return GestureDetector(
                     onTap: () => Navigator.push(
@@ -353,7 +362,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     child: PropertyCard(
                       title: property.title,
-                      price: "${property.price.toStringAsFixed(0)} ج.م",
+                      price: "$formattedPrice ج.م",
                       location: [
                         PropertyMapper.displayFieldValue(
                             'governorate', property.gov),
@@ -362,6 +371,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       area: property.area > 0
                           ? property.area.toStringAsFixed(0)
                           : property.metadata['المساحة']?.toString() ?? '0',
+                      areaUnit: areaUnit,
                       type: PropertyMapper.displayValue(property.categoryCode),
                       features: _extractFeatures(property),
                       imageUrl: property.images.isNotEmpty
