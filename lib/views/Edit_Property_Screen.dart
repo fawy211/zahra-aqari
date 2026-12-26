@@ -17,6 +17,28 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
   final Map<String, TextEditingController> _controllers = {};
   bool _saving = false;
 
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+  String _text(String ar, String en) => _isEnglish ? en : ar;
+
+  String _baseLabel(String key, String arabicLabel) {
+    const english = <String, String>{
+      'title': 'Ad title',
+      'description': 'Description',
+      'price': 'Price',
+      'area': 'Area',
+      'gov': 'Governorate',
+      'city': 'City',
+      'street': 'Address / Street',
+      'type': 'Property type',
+      'finishing': 'Finishing',
+      'advertiser_type': 'Advertiser type',
+      'phone': 'Phone number',
+      'transaction_type': 'Transaction type',
+      'is_negotiable': 'Negotiable price (Yes / No)',
+    };
+    return _isEnglish ? (english[key] ?? arabicLabel) : arabicLabel;
+  }
+
   static const _baseFields = <String, String>{
     'title': 'عنوان الإعلان',
     'description': 'وصف الإعلان',
@@ -82,7 +104,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
   }
 
   String _label(String key) {
-    const labels = {
+    const arabic = <String, String>{
       'floor': 'الدور / الطوابق',
       'floors': 'الطوابق',
       'rooms': 'عدد الغرف',
@@ -102,8 +124,36 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       'delivery_specs': 'مواصفات التسليم',
       'equipment': 'التجهيزات',
       'property_specs': 'مواصفات العقار',
+      'contact_method': 'طريقة التواصل',
+      'is_furnished': 'مفروش',
+      'code': 'كود الإعلان',
     };
-    return labels[key] ?? key.replaceAll('_', ' ');
+    const english = <String, String>{
+      'floor': 'Floor',
+      'floors': 'Floors',
+      'rooms': 'Number of rooms',
+      'bathrooms': 'Bathrooms',
+      'utilities': 'Utilities',
+      'amenties': 'Amenities',
+      'amenities': 'Amenities',
+      'agricultural_activity': 'Agricultural activity',
+      'soil_type': 'Soil type',
+      'irrigation_system': 'Irrigation system',
+      'area_unit': 'Area unit',
+      'floor_over_10': 'Floor number (above 10)',
+      'rental_type': 'Rental type',
+      'rental_duration': 'Rental duration',
+      'ownership': 'Ownership',
+      'licenses': 'Licenses',
+      'delivery_specs': 'Delivery specifications',
+      'equipment': 'Equipment',
+      'property_specs': 'Property specifications',
+      'contact_method': 'Contact method',
+      'is_furnished': 'Furnished',
+      'code': 'Listing code',
+    };
+    final fallback = arabic[key] ?? key.replaceAll('_', ' ');
+    return _isEnglish ? (english[key] ?? fallback) : fallback;
   }
 
   dynamic _metadataValue(String key, String value) {
@@ -111,7 +161,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
     if (original is List) {
       return value.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toList();
     }
-    if (original is bool) return value.trim().toLowerCase() == 'نعم' || value.trim().toLowerCase() == 'true';
+    if (original is bool) { final normalized = value.trim().toLowerCase(); return normalized == 'نعم' || normalized == 'yes' || normalized == 'true' || normalized == '1'; }
     if (original is num) return parseGroupedNumber(value) ?? value.trim();
     return value.trim();
   }
@@ -120,7 +170,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
     if (!_formKey.currentState!.validate()) return;
     final id = widget.property.id;
     if (id == null || id.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('معرّف الإعلان غير متوفر')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_text('معرّف الإعلان غير متوفر', 'Listing ID is missing'))));
       return;
     }
     setState(() => _saving = true);
@@ -137,7 +187,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         'title': _controllers['title']!.text.trim(),
         'description': _controllers['description']!.text.trim(),
         'price': parseGroupedNumber(_controllers['price']!.text)!,
-        'area': double.tryParse(_controllers['area']!.text.trim()) ?? 0,
+        'area': parseGroupedNumber(_controllers['area']!.text) ?? 0,
         'gov': _controllers['gov']!.text.trim(),
         'city': _controllers['city']!.text.trim(),
         'street': _controllers['street']!.text.trim(),
@@ -145,15 +195,17 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         'finishing': _controllers['finishing']!.text.trim(),
         'advertiser_type': _controllers['advertiser_type']!.text.trim(),
         'phone': _controllers['phone']!.text.trim(),
+        'transaction_type': _controllers['transaction_type']!.text.trim(),
         'metadata': metadata,
       };
-      final negotiable = _controllers['is_negotiable']!.text.trim();
+      final negotiable = _controllers['is_negotiable']!.text.trim().toLowerCase();
       if (negotiable.isNotEmpty) {
-        updated['is_negotiable'] = negotiable == 'نعم' || negotiable.toLowerCase() == 'true';
+        updated['is_negotiable'] = const ['نعم', 'yes', 'true', '1'].contains(negotiable);
       }
       for (final key in const [
         'floor', 'rooms', 'utilities', 'amenties', 'agricultural_activity',
-        'soil_type', 'irrigation_system',
+        'soil_type', 'irrigation_system', 'bathrooms', 'amenities',
+        'floor_over_10', 'area_unit', 'contact_method', 'is_furnished', 'code',
       ]) {
         if (_controllers.containsKey(key)) {
           updated[key] = _metadataValue(key, _controllers[key]!.text);
@@ -175,14 +227,14 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         metadata: metadata,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث الإعلان بنجاح')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_text('تم تحديث الإعلان بنجاح', 'Listing updated successfully'))));
       Navigator.pop(context, result);
     } catch (e, st) {
       debugPrint('تعذر تحديث الإعلان: $e');
       debugPrintStack(stackTrace: st);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('تعذر تحديث الإعلان. راجع البيانات والاتصال ثم حاول مرة أخرى.'),
+          content: Text(_text('تعذر تحديث الإعلان. راجع البيانات والاتصال ثم حاول مرة أخرى.', 'Could not update the listing. Check the details and your connection, then try again.')),
           backgroundColor: Colors.red,
         ));
       }
@@ -199,7 +251,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         keyboardType: keyboard ?? (multiline ? TextInputType.multiline : TextInputType.text),
         minLines: multiline ? 3 : 1,
         maxLines: multiline ? 5 : 1,
-        textDirection: TextDirection.rtl,
+        textDirection: Directionality.of(context),
         decoration: InputDecoration(
           labelText: label,
           alignLabelWithHint: multiline,
@@ -210,8 +262,8 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade200)),
         ),
         inputFormatters: key == 'price' ? [ThousandsSeparatorInputFormatter()] : null,
-        validator: key == 'title' ? (v) => v == null || v.trim().isEmpty ? 'يرجى إدخال عنوان الإعلان' : null
-          : key == 'price' ? (v) { final n = parseGroupedNumber(v); return n == null || !n.isFinite || n <= 0 ? 'أدخل سعراً صحيحاً أكبر من صفر' : null; }
+        validator: key == 'title' ? (v) => v == null || v.trim().isEmpty ? _text('يرجى إدخال عنوان الإعلان', 'Please enter a listing title') : null
+          : key == 'price' ? (v) { final n = parseGroupedNumber(v); return n == null || !n.isFinite || n <= 0 ? _text('أدخل سعراً صحيحاً أكبر من صفر', 'Enter a valid price greater than zero') : null; }
           : null,
       ),
     );
@@ -225,8 +277,8 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
       padding: const EdgeInsets.only(bottom: 14),
       child: DropdownButtonFormField<String>(
         value: selected,
-        decoration: const InputDecoration(labelText: 'وحدة المساحة', border: OutlineInputBorder()),
-        items: units.map((unit) => DropdownMenuItem(value: unit, child: Text(unit == 'م²' ? 'متر مربع' : unit))).toList(),
+        decoration: InputDecoration(labelText: _text('وحدة المساحة', 'Area unit'), border: const OutlineInputBorder()),
+        items: units.map((unit) => DropdownMenuItem(value: unit, child: Text(_isEnglish ? ({'فدان': 'Feddan', 'قيراط': 'Kirat', 'سهم': 'Sahm', 'م²': 'm²'}[unit] ?? unit) : (unit == 'م²' ? 'متر مربع' : unit)))).toList(),
         onChanged: (value) { if (value != null) controller.text = value; },
       ),
     );
@@ -242,7 +294,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('تعديل الإعلان', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(_text('تعديل الإعلان', 'Edit listing'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF003366),
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -252,17 +304,17 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('عدّل بيانات إعلانك، وسيتم الاحتفاظ بالصور والفيديو والحالة الحالية للإعلان.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+            Text(_text('عدّل بيانات إعلانك، وسيتم الاحتفاظ بالصور والفيديو والحالة الحالية للإعلان.', 'Edit your listing details. Existing photos, video, and listing status will be kept.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey)),
             const SizedBox(height: 22),
             ..._baseFields.entries.map((e) => _field(
-              e.key, e.value,
+              e.key, _baseLabel(e.key, e.value),
               multiline: e.key == 'description',
               keyboard: e.key == 'price' || e.key == 'area' ? const TextInputType.numberWithOptions(decimal: true) : null,
             )),
             if (metadataKeys.isNotEmpty) ...[
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('بيانات وتفاصيل العقار', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF003366))),
+                child: Text(_text('بيانات وتفاصيل العقار', 'Property details'), textAlign: TextAlign.start, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF003366))),
               ),
               ...metadataKeys.where((k) => !_baseFields.containsKey(k)).map((key) => key == 'area_unit' ? _areaUnitField() : _field(
                 key, _label(key), multiline: key != 'floor_over_10',
@@ -275,7 +327,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
               child: ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF003366), foregroundColor: Colors.white),
-                child: _saving ? const CircularProgressIndicator(color: Colors.white) : const Text('حفظ التعديلات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                child: _saving ? const CircularProgressIndicator(color: Colors.white) : Text(_text('حفظ التعديلات', 'Save changes'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ),
           ],
