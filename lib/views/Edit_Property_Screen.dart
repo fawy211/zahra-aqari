@@ -361,8 +361,7 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
               ...metadataKeys
                   .where((k) => !_baseFields.containsKey(k) &&
                       !_metadataAliases.contains(k) &&
-                      k != 'code' &&
-                      _controllers[k]?.text.trim().isNotEmpty == true)
+                      k != 'code')
                   .map((key) => key == 'area_unit'
                       ? _areaUnitField()
                       : _field(
