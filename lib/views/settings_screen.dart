@@ -1,271 +1,216 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:aqari_app/views/login_screen.dart'; // تأكد من مسار شاشة تسجيل الدخول
+import 'package:aqari_app/app_preferences.dart';
+import 'package:aqari_app/views/login_screen.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  final SupabaseClient _supabase = Supabase.instance.client;
-  bool _notificationsEnabled = true;
-  bool _darkModeEnabled = false;
+  static const _primary = Color(0xFF003366);
+  static const _gold = Color(0xFFC5A059);
 
   Future<void> _logout(BuildContext context) async {
     try {
-      await _supabase.auth.signOut();
-      if (context.mounted) {
-        // العودة لشاشة تسجيل الدخول وحذف كافة الشاشات السابقة من الذاكرة
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-          (route) => false,
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("حدث خطأ أثناء تسجيل الخروج: ${e.toString()}"),
-            backgroundColor: Colors.red.shade700,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      await Supabase.instance.client.auth.signOut();
+      if (!context.mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('حدث خطأ أثناء تسجيل الخروج: $error'),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final user = _supabase.auth.currentUser;
+  Future<void> _chooseLanguage(BuildContext context) async {
+    final preferences = AppPreferences.instance;
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Text('🇪🇬', style: TextStyle(fontSize: 24)),
+              title: const Text('العربية'),
+              trailing: preferences.locale.languageCode == 'ar'
+                  ? const Icon(Icons.check_circle, color: _gold)
+                  : null,
+              onTap: () => Navigator.pop(sheetContext, 'ar'),
+            ),
+            ListTile(
+              leading: const Text('🇺🇸', style: TextStyle(fontSize: 24)),
+              title: const Text('English'),
+              trailing: preferences.locale.languageCode == 'en'
+                  ? const Icon(Icons.check_circle, color: _gold)
+                  : null,
+              onTap: () => Navigator.pop(sheetContext, 'en'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
 
-    return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text(
-          "الإعدادات",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
+    if (selected != null) await preferences.setLanguage(selected);
+  }
+
+  Widget _sectionTitle(String title) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10, top: 8),
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 14,
             fontWeight: FontWeight.bold,
+            color: Colors.grey,
           ),
         ),
-        backgroundColor: const Color(0xFF003366),
-        centerTitle: true,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        children: [
-          // معلومات المستخدم الحالي إن وجدت
-          if (user != null) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF003366).withOpacity(0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.person_rounded,
-                        color: Color(0xFF003366), size: 28),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "حساب المستخدم",
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user.email ?? "مسجل بحساب معتمد",
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                            color: Color(0xFF003366),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
+      );
 
-          // قسم التفضيلات والإعدادات العامة
-          const Text(
-            "التفضيلات العامة",
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey,
-            ),
+  Widget _iconBox(IconData icon, {Color color = _primary}) => Container(
+        padding: const EdgeInsets.all(9),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.09),
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Icon(icon, color: color),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    final preferences = AppPreferences.instance;
+
+    return AnimatedBuilder(
+      animation: preferences,
+      builder: (context, _) {
+        final isArabic = preferences.locale.languageCode == 'ar';
+        final isDark = preferences.isDarkMode;
+        final cardColor = Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surface;
+        final borderColor = Theme.of(context).dividerColor.withOpacity(0.25);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(isArabic ? 'الإعدادات' : 'Settings',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          const SizedBox(height: 10),
-
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF003366).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.notifications_rounded,
-                        color: Color(0xFF003366)),
+          body: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            children: [
+              if (user != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: borderColor),
                   ),
-                  title: const Text("الإشعارات",
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                  subtitle: const Text("الميزة غير مفعلة حاليًا",
-                      style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  value: _notificationsEnabled,
-                  activeColor: const Color(0xFFC5A059),
-                  onChanged: null,
-                ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF003366).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.language_rounded,
-                        color: Color(0xFF003366)),
-                  ),
-                  title: const Text("لغة التطبيق",
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Text("العربية",
-                          style: TextStyle(
-                              color: Colors.grey, fontWeight: FontWeight.w600)),
-                      SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_ios_rounded,
-                          size: 14, color: Colors.grey),
+                  child: Row(
+                    children: [
+                      _iconBox(Icons.person_rounded),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(isArabic ? 'حساب المستخدم' : 'Account',
+                                style: Theme.of(context).textTheme.bodySmall),
+                            const SizedBox(height: 3),
+                            Text(
+                              user.email ?? (isArabic ? 'حساب معتمد' : 'Verified account'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("تغيير اللغة غير متاح حاليًا")),
-                  ),
                 ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                SwitchListTile(
-                  secondary: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF003366).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.dark_mode_rounded,
-                        color: Color(0xFF003366)),
-                  ),
-                  title: const Text("الوضع الليلي",
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                  subtitle: const Text("الميزة غير مفعلة حاليًا",
-                      style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  value: _darkModeEnabled,
-                  activeColor: const Color(0xFFC5A059),
-                  onChanged: null,
-                ),
+                const SizedBox(height: 20),
               ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // قسم الحساب والدعم
-          const Text(
-            "الدعم والحساب",
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF003366).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.privacy_tip_rounded,
-                        color: Color(0xFF003366)),
-                  ),
-                  title: const Text("سياسة الخصوصية",
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                  trailing: const Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: Colors.grey),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("صفحة سياسة الخصوصية غير مربوطة حاليًا")),
-                  ),
+              _sectionTitle(isArabic ? 'التفضيلات العامة' : 'General preferences'),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: borderColor),
                 ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: _iconBox(Icons.language_rounded),
+                      title: Text(isArabic ? 'لغة التطبيق' : 'App language',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(isArabic ? 'العربية' : 'English'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => _chooseLanguage(context),
                     ),
-                    child: const Icon(Icons.logout_rounded,
-                        color: Colors.redAccent),
-                  ),
-                  title: const Text(
-                    "تسجيل الخروج",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                      color: Colors.redAccent,
+                    Divider(height: 1, indent: 16, endIndent: 16, color: borderColor),
+                    SwitchListTile(
+                      secondary: _iconBox(Icons.dark_mode_rounded),
+                      title: Text(isArabic ? 'الوضع الليلي' : 'Dark mode',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(isDark
+                          ? (isArabic ? 'مفعّل' : 'On')
+                          : (isArabic ? 'غير مفعّل' : 'Off')),
+                      value: isDark,
+                      activeThumbColor: _gold,
+                      onChanged: preferences.setDarkMode,
                     ),
-                  ),
-                  onTap: () => _logout(context),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+              _sectionTitle(isArabic ? 'الدعم والحساب' : 'Support & account'),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: _iconBox(Icons.privacy_tip_rounded),
+                      title: Text(isArabic ? 'سياسة الخصوصية' : 'Privacy policy'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(isArabic
+                            ? 'صفحة سياسة الخصوصية غير مربوطة حاليًا'
+                            : 'Privacy policy page is not connected yet')),
+                      ),
+                    ),
+                    Divider(height: 1, indent: 16, endIndent: 16, color: borderColor),
+                    ListTile(
+                      leading: _iconBox(Icons.logout_rounded, color: Colors.red),
+                      title: Text(
+                        isArabic ? 'تسجيل الخروج' : 'Sign out',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.redAccent,
+                        ),
+                      ),
+                      onTap: () => _logout(context),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
