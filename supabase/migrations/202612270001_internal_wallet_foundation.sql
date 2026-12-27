@@ -112,7 +112,7 @@ BEGIN
   VALUES
     (auth.uid(), p_amount, p_payment_method,
      nullif(left(trim(coalesce(p_sender_reference,'')),120),''),
-     nullif(trim(coalesce(p_receipt_path,''),''))
+     nullif(trim(coalesce(p_receipt_path,'')),''))
   RETURNING id INTO v_id;
 
   RETURN v_id;
