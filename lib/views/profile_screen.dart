@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:aqari_app/models/user_model.dart';
 import 'package:aqari_app/views/edit_profile_screen.dart';
-import 'package:aqari_app/views/company_registration_screen.dart';
+import 'package:aqari_app/views/organization_verification_screen.dart';
 import 'package:aqari_app/views/admin_panel_screen.dart';
 import 'package:aqari_app/services/admin_service.dart';
 import 'package:aqari_app/views/chat_list_screen.dart';
@@ -358,16 +358,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ],
-          if (_userModel!.accountType == 'company') ...[
+          if (_userModel!.accountType == 'company' ||
+              _userModel!.accountType == 'office') ...[
             const SizedBox(height: 10),
-            const _SectionTitle("حساب الشركات"),
+            const _SectionTitle("توثيق الجهة"),
             _ProfileTile(
-              icon: Icons.business_rounded,
-              title: "توثيق شركتي",
+              icon: Icons.verified_user_outlined,
+              title: _userModel!.isVerifiedOffice ||
+                      _userModel!.isVerifiedCompany
+                  ? "جهتك موثقة من زهرة"
+                  : "طلب توثيق ${_userModel!.accountType == 'office' ? 'المكتب' : 'الشركة'} (اختياري)",
+              subtitle: _userModel!.isVerifiedOffice ||
+                      _userModel!.isVerifiedCompany
+                  ? "شارة التوثيق معتمدة من إدارة زهرة"
+                  : "ارفع مستندات إثبات النشاط للحصول على شارة التوثيق",
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (_) => const CompanyRegistrationScreen()),
+                  builder: (_) => OrganizationVerificationScreen(
+                    organizationType: _userModel!.accountType,
+                    organizationName: _userModel!.companyName.isNotEmpty
+                        ? _userModel!.companyName
+                        : _userModel!.name,
+                    phone: _userModel!.phone,
+                    email: email,
+                  ),
+                ),
               ),
             ),
           ],
