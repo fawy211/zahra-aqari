@@ -20,7 +20,9 @@ class _OfficesViewState extends State<OfficesView> {
   @override
   void initState() {
     super.initState();
-    _loadOffices();
+    if (Supabase.instance.client.auth.currentUser != null) {
+      _loadOffices();
+    }
   }
 
   void _loadOffices() {
