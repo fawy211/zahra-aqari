@@ -25,7 +25,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
   String? _advertiserType;
   String? _isNegotiable;
   String? _selectedRooms;
-  String? _selectedFloor;
+  final Set<String> _selectedFloors = {};
   String? _selectedAgriculturalActivity;
   String? _selectedSoilType;
   String? _selectedIrrigationSystem;
@@ -61,7 +61,12 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     _advertiserType = _normalizeAdvertiser(widget.initialFilters['advertiser_type']);
     _isNegotiable = _normalizeYesNo(widget.initialFilters['is_negotiable']);
     _selectedRooms = widget.initialFilters['rooms']?.toString();
-    _selectedFloor = widget.initialFilters['floor']?.toString();
+    final initialFloors = widget.initialFilters['floor'];
+    if (initialFloors is List) {
+      _selectedFloors.addAll(initialFloors.map((value) => value.toString()));
+    } else if (initialFloors != null) {
+      _selectedFloors.add(initialFloors.toString());
+    }
     _selectedAgriculturalActivity = widget.initialFilters['agricultural_activity']?.toString();
     _selectedSoilType = widget.initialFilters['soil_type']?.toString();
     _selectedIrrigationSystem = widget.initialFilters['irrigation_system']?.toString();
@@ -114,7 +119,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       _advertiserType = null;
       _isNegotiable = null;
       _selectedRooms = null;
-      _selectedFloor = null;
+      _selectedFloors.clear();
       _selectedAgriculturalActivity = null;
       _selectedSoilType = null;
       _selectedIrrigationSystem = null;
@@ -172,7 +177,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       'advertiser_type': _advertiserType,
       'is_negotiable': _isNegotiable,
       'rooms': _selectedRooms,
-      'floor': _selectedFloor,
+      'floor': _selectedFloors.toList()..sort(),
       'agricultural_activity': _selectedAgriculturalActivity,
       'soil_type': _selectedSoilType,
       'irrigation_system': _selectedIrrigationSystem,
@@ -418,30 +423,39 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Floor
-                  DropdownButtonFormField<String>(
-                    value: _selectedFloor,
-                    decoration: _inputDec("الطابق"),
-                    items: const [
-                      DropdownMenuItem(value: 'ground', child: Text('الأرضي')),
-                      DropdownMenuItem(value: 'basement', child: Text('البدروم')),
-                      DropdownMenuItem(value: 'mezzanine', child: Text('الميزانين')),
-                      DropdownMenuItem(value: '1', child: Text('الأول')),
-                      DropdownMenuItem(value: '2', child: Text('الثاني')),
-                      DropdownMenuItem(value: '3', child: Text('الثالث')),
-                      DropdownMenuItem(value: '4', child: Text('الرابع')),
-                      DropdownMenuItem(value: '5', child: Text('الخامس')),
-                      DropdownMenuItem(value: '6', child: Text('السادس')),
-                      DropdownMenuItem(value: '7', child: Text('السابع')),
-                      DropdownMenuItem(value: '8', child: Text('الثامن')),
-                      DropdownMenuItem(value: '9', child: Text('التاسع')),
-                      DropdownMenuItem(value: '10', child: Text('العاشر')),
-                      DropdownMenuItem(value: 'more_than_10', child: Text('أكثر من 10')),
-                      DropdownMenuItem(value: 'roof', child: Text('الروف / الأخير')),
-                    ],
-                    onChanged: (value) => setState(() => _selectedFloor = value),
+                  // Floor (supports the same multiple selections as property creation)
+                  const Text('الطابق', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Wrap(
+                    spacing: 6,
+                    children: const {
+                      'ground': 'الأرضي',
+                      'basement': 'البدروم',
+                      'mezzanine': 'الميزانين',
+                      '1': 'الأول',
+                      '2': 'الثاني',
+                      '3': 'الثالث',
+                      '4': 'الرابع',
+                      '5': 'الخامس',
+                      '6': 'السادس',
+                      '7': 'السابع',
+                      '8': 'الثامن',
+                      '9': 'التاسع',
+                      '10': 'العاشر',
+                      'more_than_10': 'أكثر من 10',
+                      'roof': 'الروف / الأخير',
+                    }.entries.map((entry) => FilterChip(
+                      label: Text(entry.value),
+                      selected: _selectedFloors.contains(entry.key),
+                      onSelected: (selected) => setState(() {
+                        if (selected) {
+                          _selectedFloors.add(entry.key);
+                        } else {
+                          _selectedFloors.remove(entry.key);
+                        }
+                      }),
+                    )).toList(),
                   ),
-                  if (_selectedFloor == 'more_than_10') ...[
+                  if (_selectedFloors.contains('more_than_10')) ...[
                     TextField(
                       controller: _floorOverTenController,
                       keyboardType: TextInputType.number,
@@ -532,10 +546,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                       value: _selectedAgriculturalActivity,
                       decoration: _inputDec("النشاط الزراعي"),
                       items: const [
-                        DropdownMenuItem(value: 'استراحة للبيع', child: Text('استراحة للبيع')),
-                        DropdownMenuItem(value: 'استراحة للإيجار', child: Text('استراحة للإيجار')),
-                        DropdownMenuItem(value: 'إنتاج زراعي', child: Text('إنتاج زراعي')),
-                        DropdownMenuItem(value: 'إنتاج حيواني', child: Text('إنتاج حيواني')),
+                        DropdownMenuItem(value: 'مزروعة', child: Text('مزروعة')),
+                        DropdownMenuItem(value: 'غير مزروعة', child: Text('غير مزروعة')),
                       ],
                       onChanged: (value) => setState(() => _selectedAgriculturalActivity = value),
                     ),
