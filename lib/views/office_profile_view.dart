@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/Office_Model.dart';
 import '../services/Office_Service.dart';
@@ -50,6 +52,11 @@ class _OfficeProfileViewState extends State<OfficeProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      return const LoginRequiredView(
+        message: 'سجّل الدخول لعرض ملف المكتب وبيانات التواصل.',
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
