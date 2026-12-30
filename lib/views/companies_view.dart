@@ -3,6 +3,8 @@ import 'package:aqari_app/models/Company_Model.dart';
 import 'package:aqari_app/services/Company_Service.dart';
 import 'package:aqari_app/widgets/custom_header.dart';
 import 'package:aqari_app/views/company_profile_view.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 
 class CompaniesView extends StatefulWidget {
   const CompaniesView({super.key});
@@ -33,6 +35,11 @@ class _CompaniesViewState extends State<CompaniesView> {
 
   @override
   Widget build(BuildContext context) {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      return const LoginRequiredView(
+        message: 'سجّل الدخول للاطلاع على دليل الشركات العقارية وبياناتها.',
+      );
+    }
     final currentUserId = _companyService.currentUserId;
 
     return Scaffold(
