@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -33,6 +34,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Future<void> requestTopup() async {
     final amount = TextEditingController();
     final reference = TextEditingController();
+    XFile? receipt;
     String method = 'bank_transfer';
     final key = GlobalKey<FormState>();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
@@ -41,14 +43,23 @@ class _WalletScreenState extends State<WalletScreen> {
         TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ بالجنيه المصري'), validator: (v) { final n = num.tryParse(v ?? ''); return n == null || n < 10 || n > 50000 ? 'المبلغ من 10 إلى 50,000 جنيه' : null; }),
         DropdownButtonFormField<String>(value: method, decoration: const InputDecoration(labelText: 'وسيلة الدفع'), items: const [DropdownMenuItem(value: 'bank_transfer', child: Text('تحويل بنكي')), DropdownMenuItem(value: 'mobile_wallet', child: Text('محفظة إلكترونية'))], onChanged: (v) => refresh(() => method = v ?? 'bank_transfer')),
         TextField(controller: reference, decoration: const InputDecoration(labelText: 'مرجع التحويل (اختياري)')),
-        const Text('إرفاق إيصال الدفع سيُتاح بعد تجهيز مساحة رفع الإيصالات الآمنة.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+        OutlinedButton.icon(onPressed: () async { final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 82); if (picked != null) refresh(() => receipt = picked); }, icon: const Icon(Icons.attach_file), label: Text(receipt == null ? 'اختيار صورة إيصال الدفع' : 'تم اختيار: ' + receipt!.name)),
       ])),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('إرسال'))],
     )));
     if (ok == true) {
       try {
-        await db.rpc('wallet_create_topup_request', params: {'p_amount': num.parse(amount.text), 'p_payment_method': method, 'p_sender_reference': reference.text.trim().isEmpty ? null : reference.text.trim(), 'p_receipt_path': null});
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال طلب الشحن للمراجعة')));
+        final requestId = await db.rpc('wallet_create_topup_request', params: {'p_amount': num.parse(amount.text), 'p_payment_method': method, 'p_sender_reference': reference.text.trim().isEmpty ? null : reference.text.trim(), 'p_receipt_path': null});
+        if (receipt != null) {
+          final uid = db.auth.currentUser!.id;
+          final ext = receipt!.name.contains('.') ? receipt!.name.split('.').last.toLowerCase() : 'jpg';
+          final safeExt = ['jpg','jpeg','png','webp','pdf'].contains(ext) ? ext : 'jpg';
+          final path = '$uid/$requestId/receipt.$safeExt';
+          final mime = safeExt == 'pdf' ? 'application/pdf' : safeExt == 'png' ? 'image/png' : safeExt == 'webp' ? 'image/webp' : 'image/jpeg';
+          await db.storage.from('wallet-receipts').uploadBinary(path, await receipt!.readAsBytes(), fileOptions: FileOptions(contentType: mime, upsert: false));
+          await db.rpc('wallet_attach_topup_receipt', params: {'p_request_id': requestId, 'p_receipt_path': path});
+        }
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(receipt == null ? 'تم إرسال طلب الشحن للمراجعة' : 'تم إرسال الطلب وإرفاق الإيصال')));
         await load();
       } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر إرسال الطلب: ' + e.toString()))); }
     }
