@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:aqari_app/services/admin_service.dart';
 import 'admin/reports_review_screen.dart';
 import 'admin/admin_management_screen.dart';
+import 'admin/wallet_topup_review_screen.dart';
 
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
@@ -24,6 +25,11 @@ class AdminPanelScreen extends StatelessWidget {
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
+          IconButton(
+            tooltip: 'طلبات شحن المحافظ',
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletTopupReviewScreen())),
+          ),
           IconButton(
             tooltip: 'مراجعة البلاغات',
             icon: const Icon(Icons.flag_outlined),
