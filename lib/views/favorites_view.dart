@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/favorite_service.dart';
 import 'package:aqari_app/views/property_details_screen.dart';
 import 'package:aqari_app/models/property_models.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 
 class FavoritesView extends StatelessWidget {
   final FavoriteService _service = FavoriteService();
@@ -11,6 +12,11 @@ class FavoritesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      return const LoginRequiredView(
+        message: 'سجّل الدخول لحفظ العقارات ومشاهدة قائمتك المفضلة.',
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
