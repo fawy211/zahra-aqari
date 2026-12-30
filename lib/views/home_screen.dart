@@ -115,9 +115,12 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
     query = query.contains('metadata', {'floor_over_10': int.tryParse(floorOverTen) ?? -1});
   }
 
-  final selectedUtility = filters['utility']?.toString().trim() ?? '';
-  if (selectedUtility.isNotEmpty) {
-    query = query.contains('utilities', [selectedUtility]);
+  final selectedUtilities = filters['utilities'];
+  if (selectedUtilities is List) {
+    for (final utility in selectedUtilities) {
+      final value = utility.toString().trim();
+      if (value.isNotEmpty) query = query.contains('utilities', [value]);
+    }
   }
   for (final field in const ['agricultural_activity', 'soil_type', 'irrigation_system']) {
     final value = filters[field]?.toString().trim() ?? '';
