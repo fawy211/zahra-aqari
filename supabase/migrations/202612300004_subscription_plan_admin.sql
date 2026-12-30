@@ -3,7 +3,7 @@ ALTER TABLE public.subscription_plans ADD COLUMN IF NOT EXISTS updated_at timest
 CREATE UNIQUE INDEX IF NOT EXISTS subscription_plans_name_ci_uidx ON public.subscription_plans (lower(name));
 ALTER TABLE public.subscription_plans ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS subscription_plans_read_active ON public.subscription_plans;
-CREATE POLICY subscription_plans_read_active ON public.subscription_plans FOR SELECT TO authenticated USING (is_active OR public.wallet_is_admin());
+CREATE POLICY subscription_plans_read_active ON public.subscription_plans FOR SELECT TO authenticated USING (is_active);
 REVOKE INSERT, UPDATE, DELETE ON public.subscription_plans FROM anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.wallet_admin_list_subscription_plans()
