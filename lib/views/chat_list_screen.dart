@@ -68,28 +68,30 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    final theme = Theme.of(context);
     final supabase = Supabase.instance.client;
     final currentUser = supabase.auth.currentUser;
 
     if (currentUser == null) {
       return Scaffold(
-        backgroundColor: Colors.grey[50],
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text(
-            "رسائلي",
+          title: Text(
+            isEnglish ? 'My messages' : 'رسائلي',
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 18,
             ),
           ),
-          backgroundColor: const Color(0xFF003366),
+          backgroundColor: theme.colorScheme.primary,
           elevation: 0,
           centerTitle: true,
         ),
-        body: const Center(
+        body: Center(
           child: Text(
-            "يرجى تسجيل الدخول لعرض المحادثات",
+            isEnglish ? 'Please sign in to view your conversations' : 'يرجى تسجيل الدخول لعرض المحادثات',
             style: TextStyle(fontSize: 15, color: Colors.grey),
           ),
         ),
@@ -99,8 +101,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text(
-          "رسائلي",
+        title: Text(
+          isEnglish ? 'My messages' : 'رسائلي',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -117,7 +119,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF003366)),
+              child: CircularProgressIndicator(color: theme.colorScheme.primary),
             );
           }
           if (snapshot.hasError) {
@@ -125,7 +127,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  "تعذر تحميل المحادثات حالياً. حاول مرة أخرى لاحقاً.",
+                  isEnglish ? 'Could not load conversations. Please try again later.' : 'تعذر تحميل المحادثات حالياً. حاول مرة أخرى لاحقاً.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
@@ -149,8 +151,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     color: Colors.grey.shade400,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    "لا توجد محادثات حالياً",
+                  Text(
+                    isEnglish ? 'No conversations yet' : 'لا توجد محادثات حالياً',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
