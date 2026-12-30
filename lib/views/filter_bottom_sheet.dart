@@ -31,7 +31,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
   String? _selectedIrrigationSystem;
   String? _selectedAreaUnit;
   String? _selectedContactMethod;
-  String? _selectedUtility;
+  final Set<String> _selectedUtilities = {};
   final TextEditingController _streetController = TextEditingController();
   final TextEditingController _keywordController = TextEditingController();
   final TextEditingController _floorOverTenController = TextEditingController();
@@ -67,7 +67,12 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     _selectedIrrigationSystem = widget.initialFilters['irrigation_system']?.toString();
     _selectedAreaUnit = widget.initialFilters['area_unit']?.toString();
     _selectedContactMethod = widget.initialFilters['contact_method']?.toString();
-    _selectedUtility = widget.initialFilters['utility']?.toString();
+    final initialUtilities = widget.initialFilters['utilities'];
+    if (initialUtilities is List) {
+      _selectedUtilities.addAll(initialUtilities.map((value) => value.toString()));
+    } else if (widget.initialFilters['utility'] != null) {
+      _selectedUtilities.add(widget.initialFilters['utility'].toString());
+    }
     _streetController.text = widget.initialFilters['street']?.toString() ?? '';
     _keywordController.text = widget.initialFilters['keyword']?.toString() ?? '';
     _floorOverTenController.text = widget.initialFilters['floor_over_10']?.toString() ?? '';
@@ -115,7 +120,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       _selectedIrrigationSystem = null;
       _selectedAreaUnit = null;
       _selectedContactMethod = null;
-      _selectedUtility = null;
+      _selectedUtilities.clear();
       _streetController.clear();
       _keywordController.clear();
       _floorOverTenController.clear();
@@ -173,7 +178,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       'irrigation_system': _selectedIrrigationSystem,
       'area_unit': _selectedAreaUnit,
       'contact_method': _selectedContactMethod,
-      'utility': _selectedUtility,
+      'utilities': _selectedUtilities.toList()..sort(),
       'street': _streetController.text.trim(),
       'keyword': _keywordController.text.trim(),
       'floor_over_10': _floorOverTenController.text.trim(),
@@ -440,16 +445,25 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ],
 
                   // Utilities
-                  DropdownButtonFormField<String>(
-                    value: _selectedUtility,
-                    decoration: _inputDec("المرافق"),
-                    items: const [
-                      DropdownMenuItem(value: 'electricity', child: Text('عداد كهرباء')),
-                      DropdownMenuItem(value: 'water', child: Text('عداد مياه')),
-                      DropdownMenuItem(value: 'gas', child: Text('عداد غاز')),
-                      DropdownMenuItem(value: 'phone', child: Text('خط تليفون أرضي')),
-                    ],
-                    onChanged: (value) => setState(() => _selectedUtility = value),
+                  const Text('المرافق العامة', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Wrap(
+                    spacing: 6,
+                    children: const {
+                      'electricity': 'عداد كهرباء',
+                      'water': 'عداد مياه',
+                      'gas': 'عداد غاز',
+                      'phone': 'خط تليفون أرضي',
+                    }.entries.map((entry) => FilterChip(
+                      label: Text(entry.value),
+                      selected: _selectedUtilities.contains(entry.key),
+                      onSelected: (selected) => setState(() {
+                        if (selected) {
+                          _selectedUtilities.add(entry.key);
+                        } else {
+                          _selectedUtilities.remove(entry.key);
+                        }
+                      }),
+                    )).toList(),
                   ),
                   const SizedBox(height: 12),
 
