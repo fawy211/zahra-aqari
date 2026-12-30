@@ -56,7 +56,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text("تأكيد الاشتراك"),
         content: Text(
-          "هل تريد الاشتراك في ${plan.name} بقيمة $priceText لمدة ${plan.durationDays} يوم؟\\n"
+          "هل تريد الاشتراك في ${plan.name} بقيمة $priceText لمدة ${plan.durationDays} يوم؟\n"
           "سيتم خصم المبلغ من رصيد محفظتك داخل زهرة فقط. إذا كانت هذه باقة مختلفة فستبدأ فوراً، أما تجديد نفس الباقة السارية فيُضاف إلى تاريخ انتهائها.",
         ),
         actions: [
@@ -85,7 +85,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       final expires = DateTime.tryParse(result['expires_at']?.toString() ?? '');
       final expiryText = expires == null
           ? ''
-          : DateFormat('yyyy/MM/dd', 'ar').format(expires.toLocal());
+          : DateFormat('yyyy/MM/dd').format(expires.toLocal());
       final balance = result['balance'] ?? 0;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -255,7 +255,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ],
                         ),
                       )),
-                  if (true) ...[
+                  ...[
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
