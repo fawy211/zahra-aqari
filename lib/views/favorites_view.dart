@@ -12,23 +12,22 @@ class FavoritesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final theme = Theme.of(context);
     if (Supabase.instance.client.auth.currentUser == null) {
       return const LoginRequiredView(
-        message: 'سجّل الدخول لحفظ العقارات ومشاهدة قائمتك المفضلة.',
+        message: isArabic
+            ? 'سجّل الدخول لحفظ العقارات ومشاهدة قائمتك المفضلة.'
+            : 'Sign in to save properties and view your favorites.',
       );
     }
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          "عقاراتي المفضلة",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
+        title: Text(
+          isArabic ? 'عقاراتي المفضلة' : 'My favorites',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
-        backgroundColor: const Color(0xFF003366),
         elevation: 0,
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -38,7 +37,7 @@ class FavoritesView extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF003366)),
+              child: CircularProgressIndicator(color: theme.colorScheme.primary),
             );
           }
 
@@ -51,8 +50,10 @@ class FavoritesView extends StatelessWidget {
                   children: [
                     const Icon(Icons.error_outline, color: Colors.red, size: 42),
                     const SizedBox(height: 12),
-                    const Text(
-                      'تعذر تحميل المفضلة. تحقق من اتصالك وحاول مرة أخرى.',
+                    Text(
+                      isArabic
+                          ? 'تعذر تحميل المفضلة. تحقق من اتصالك وحاول مرة أخرى.'
+                          : 'Could not load favorites. Check your connection and try again.',
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
@@ -75,8 +76,8 @@ class FavoritesView extends StatelessWidget {
                       color: Colors.grey.shade400,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      "لا توجد عقارات في المفضلة",
+                    Text(
+                      isArabic ? 'لا توجد عقارات في المفضلة' : 'No favorite properties yet',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -84,8 +85,10 @@ class FavoritesView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      "العقارات التي ستعجبك وتحفظها ستظهر هنا",
+                    Text(
+                      isArabic
+                          ? 'العقارات التي ستعجبك وتحفظها ستظهر هنا'
+                          : 'Properties you save will appear here',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: Colors.grey),
                     ),
@@ -123,7 +126,7 @@ class FavoritesView extends StatelessWidget {
                       height: 90,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: Colors.grey.shade200),
                       ),
@@ -145,12 +148,14 @@ class FavoritesView extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade200),
                       ),
-                      child: const Text(
-                        "تعذر تحميل بيانات أحد العقارات المحفوظة",
+                      child: Text(
+                        isArabic
+                            ? 'تعذر تحميل بيانات أحد العقارات المحفوظة'
+                            : 'Could not load a saved property',
                         style: TextStyle(color: Colors.grey),
                       ),
                     );
@@ -200,7 +205,9 @@ class FavoritesView extends StatelessWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'تعذر إزالة العقار من المفضلة. حاول مرة أخرى.',
+                              isArabic
+                                  ? 'تعذر إزالة العقار من المفضلة. حاول مرة أخرى.'
+                                  : 'Could not remove this property. Please try again.',
                             ),
                           ),
                         );
@@ -210,7 +217,7 @@ class FavoritesView extends StatelessWidget {
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
