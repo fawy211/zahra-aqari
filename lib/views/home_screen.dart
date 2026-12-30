@@ -106,13 +106,21 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
     query = query.eq('rooms', selectedRooms);
   }
 
-  final selectedFloor = filters['floor']?.toString().trim() ?? '';
-  if (selectedFloor.isNotEmpty) {
-    query = query.contains('floor', [selectedFloor]);
+  final selectedFloors = filters['floor'];
+  final floorValues = selectedFloors is List
+      ? selectedFloors.map((value) => value.toString().trim()).where((value) => value.isNotEmpty)
+      : (selectedFloors == null || selectedFloors.toString().trim().isEmpty
+          ? const <String>[]
+          : <String>[selectedFloors.toString().trim()]);
+  for (final floor in floorValues) {
+    query = query.contains('floor', [floor]);
   }
   final floorOverTen = filters['floor_over_10']?.toString().trim() ?? '';
-  if (selectedFloor == 'more_than_10' && floorOverTen.isNotEmpty) {
-    query = query.contains('metadata', {'floor_over_10': int.tryParse(floorOverTen) ?? -1});
+  if (floorValues.contains('more_than_10') && floorOverTen.isNotEmpty) {
+    final floorNumber = int.tryParse(floorOverTen);
+    if (floorNumber != null && floorNumber > 10) {
+      query = query.contains('metadata', {'floor_over_10': floorNumber});
+    }
   }
 
   final selectedUtilities = filters['utilities'];
