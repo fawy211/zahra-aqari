@@ -93,26 +93,26 @@ class _HeaderWidgetState extends State<HeaderWidget> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // أيقونة مصغرة أو شعار جمالي يعطي طابعاً احترافياً
+          // شعار زهرة بحجم واضح ومن دون إطار ثقيل حوله.
           Container(
-            padding: const EdgeInsets.all(10),
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.2),
-                width: 1,
-              ),
+              color: Colors.white.withOpacity(0.10),
+              shape: BoxShape.circle,
             ),
-            child: Image.asset(
-              'app_icon.png',
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.home_work_rounded,
-                color: Colors.white,
-                size: 24,
+            child: ClipOval(
+              child: Image.asset(
+                'app_icon.png',
+                width: 36,
+                height: 36,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => const Icon(
+                  Icons.local_florist_rounded,
+                  color: Colors.white,
+                  size: 27,
+                ),
               ),
             ),
           ),
