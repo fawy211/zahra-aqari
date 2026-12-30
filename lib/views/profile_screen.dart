@@ -207,7 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const Icon(Icons.account_circle_outlined,
                     size: 80, color: Color(0xFF003366)),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   isArabic ? 'يرجى تسجيل الدخول لعرض حسابك والتحكم بإعداداتك' : 'Please sign in to view and manage your account',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -515,7 +515,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     isArabic ? 'الرصيد المتاح' : 'Available balance',
                     style: TextStyle(color: Colors.white70, fontSize: 13),
                   ),
