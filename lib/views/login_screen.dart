@@ -18,12 +18,17 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _companyNameController = TextEditingController();
+  String _selectedAccountType = 'individual';
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     _nameController.dispose();
+    _phoneController.dispose();
+    _companyNameController.dispose();
     super.dispose();
   }
 
@@ -82,8 +87,12 @@ class _LoginScreenState extends State<LoginScreen> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
           data: {
-            'name': _nameController.text
-                .trim(), // حفظ الاسم في الـ metadata للمستخدم
+            'name': _nameController.text.trim(),
+            'phone': _phoneController.text.trim(),
+            'user_type': _selectedAccountType,
+            'account_type': _selectedAccountType,
+            if (_selectedAccountType != 'individual')
+              'company_name': _companyNameController.text.trim(),
           },
         );
 
@@ -102,6 +111,12 @@ class _LoginScreenState extends State<LoginScreen> {
               'id': createdUser.id,
               'name': _nameController.text.trim(),
               'email': _emailController.text.trim(),
+              'phone': _phoneController.text.trim(),
+              'company_name': _selectedAccountType == 'individual'
+                  ? ''
+                  : _companyNameController.text.trim(),
+              'user_type': _selectedAccountType,
+              'account_type': _selectedAccountType,
               'created_at': DateTime.now().toUtc().toIso8601String(),
             }, onConflict: 'id');
           } catch (error) {
@@ -383,6 +398,87 @@ class _LoginScreenState extends State<LoginScreen> {
                           : CrossFadeState.showSecond,
                       duration: const Duration(milliseconds: 300),
                     ),
+
+                    // نوع الحساب يحدد من أول خطوة في إنشاء الحساب.
+                    if (!_isLoginMode) ...[
+                      DropdownButtonFormField<String>(
+                        value: _selectedAccountType,
+                        decoration: InputDecoration(
+                          labelText: 'نوع الحساب',
+                          prefixIcon: const Icon(Icons.badge_outlined,
+                              color: Color(0xFF003366)),
+                          filled: true,
+                          fillColor: Colors.grey.shade50,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'individual',
+                            child: Text('مستخدم فرد'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'office',
+                            child: Text('مكتب عقاري'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'company',
+                            child: Text('شركة عقارية'),
+                          ),
+                        ],
+                        onChanged: _isLoading
+                            ? null
+                            : (value) {
+                                if (value != null) {
+                                  setState(() => _selectedAccountType = value);
+                                }
+                              },
+                      ),
+                      const SizedBox(height: 16),
+                      if (_selectedAccountType != 'individual') ...[
+                        TextFormField(
+                          controller: _companyNameController,
+                          decoration: InputDecoration(
+                            labelText: _selectedAccountType == 'office'
+                                ? 'اسم المكتب العقاري'
+                                : 'اسم الشركة العقارية',
+                            prefixIcon: const Icon(Icons.business_outlined,
+                                color: Color(0xFF003366)),
+                            filled: true,
+                            fillColor: Colors.grey.shade50,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          validator: (value) => !_isLoginMode &&
+                                  _selectedAccountType != 'individual' &&
+                                  (value == null || value.trim().isEmpty)
+                              ? 'يرجى إدخال اسم الجهة'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      TextFormField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        decoration: InputDecoration(
+                          labelText: 'رقم الهاتف',
+                          prefixIcon: const Icon(Icons.phone_outlined,
+                              color: Color(0xFF003366)),
+                          filled: true,
+                          fillColor: Colors.grey.shade50,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (value) => !_isLoginMode &&
+                                (value == null || value.trim().length < 10)
+                            ? 'يرجى إدخال رقم هاتف صحيح'
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
 
                     // حقل البريد الإلكتروني
                     TextFormField(
