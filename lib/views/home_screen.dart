@@ -450,9 +450,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildFilterHeader() {
-    final int activeFiltersCount = _advancedFilters.values
-        .where((v) => v != null && v.toString().isNotEmpty)
-        .length;
+    final int activeFiltersCount = _advancedFilters.values.where((value) {
+      if (value == null) return false;
+      if (value is List) return value.isNotEmpty;
+      return value.toString().trim().isNotEmpty;
+    }).length;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
