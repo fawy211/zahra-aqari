@@ -124,19 +124,23 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   @override
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+  String _text(String ar, String en) => _isEnglish ? en : ar;
+
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          "إنشاء حساب جديد",
+        title: Text(
+          _text('إنشاء حساب جديد', 'Create account'),
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: const Color(0xFF003366),
+        backgroundColor: theme.colorScheme.primary,
         centerTitle: true,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -148,8 +152,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "أهلاً بك في زهرة العقاري",
+              Text(
+                _text('أهلاً بك في زهرة العقاري', 'Welcome to Zahra Real Estate'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -158,7 +162,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                "قم بإنشاء حسابك لاستكشاف العقارات والتواصل مع الملاك",
+                _text('قم بإنشاء حسابك لاستكشاف العقارات والتواصل مع الملاك', 'Create an account to explore properties and contact owners'),
                 style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 24),
@@ -168,7 +172,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 initialValue: _selectedRole,
                 dropdownColor: Colors.white,
                 decoration: InputDecoration(
-                  labelText: "نوع الحساب",
+                  labelText: _text('نوع الحساب', 'Account type'),
                   labelStyle: const TextStyle(color: Color(0xFF003366)),
                   prefixIcon:
                       const Icon(Icons.badge_rounded, color: Color(0xFF003366)),
@@ -188,18 +192,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         const BorderSide(color: Color(0xFF003366), width: 1.5),
                   ),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'individual',
-                    child: Text('مستخدم فرد'),
+                    child: Text(_text('مستخدم فرد', 'Individual')), 
                   ),
                   DropdownMenuItem(
                     value: 'office',
-                    child: Text('مكتب عقاري'),
+                    child: Text(_text('مكتب عقاري', 'Real estate office')), 
                   ),
                   DropdownMenuItem(
                     value: 'company',
-                    child: Text('شركة عقارية'),
+                    child: Text(_text('شركة عقارية', 'Real estate company')), 
                   ),
                 ],
                 onChanged: (v) => setState(() => _selectedRole = v!),
@@ -209,10 +213,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               // الاسم الكامل
               _buildTextField(
                 controller: _nameController,
-                label: "الاسم الكامل",
+                label: _text('الاسم الكامل', 'Full name'),
                 icon: Icons.person_rounded,
                 validator: (v) =>
-                    v == null || v.isEmpty ? 'يرجى إدخال الاسم الكامل' : null,
+                    v == null || v.isEmpty ? _text('يرجى إدخال الاسم الكامل', 'Please enter your full name') : null,
               ),
 
               // حقل اسم الشركة/المكتب يظهر بسلاسة عند اختيار حساب تجاري
@@ -222,12 +226,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   padding: const EdgeInsets.only(top: 0),
                   child: _buildTextField(
                     controller: _companyNameController,
-                    label: "اسم الشركة/المكتب",
+                    label: _text('اسم الشركة/المكتب', 'Company / office name'),
                     icon: Icons.business_rounded,
                     validator: (v) {
                       if (_selectedRole != 'individual' &&
                           (v == null || v.isEmpty)) {
-                        return 'يرجى إدخال اسم الشركة أو المكتب';
+                        return _text('يرجى إدخال اسم الشركة أو المكتب', 'Please enter the company or office name');
                       }
                       return null;
                     },
@@ -242,12 +246,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               // البريد الإلكتروني
               _buildTextField(
                 controller: _emailController,
-                label: "البريد الإلكتروني",
+                label: _text('البريد الإلكتروني', 'Email address'),
                 icon: Icons.email_rounded,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) {
                   if (v == null || v.isEmpty || !v.contains('@')) {
-                    return 'يرجى إدخال بريد إلكتروني صحيح';
+                    return _text('يرجى إدخال بريد إلكتروني صحيح', 'Please enter a valid email address');
                   }
                   return null;
                 },
@@ -256,12 +260,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               // رقم الهاتف
               _buildTextField(
                 controller: _phoneController,
-                label: "رقم الهاتف",
+                label: _text('رقم الهاتف', 'Phone number'),
                 icon: Icons.phone_rounded,
                 keyboardType: TextInputType.phone,
                 validator: (v) {
                   if (v == null || v.isEmpty || v.length < 10) {
-                    return 'يرجى إدخال رقم هاتف صحيح';
+                    return _text('يرجى إدخال رقم هاتف صحيح', 'Please enter a valid phone number');
                   }
                   return null;
                 },
@@ -270,7 +274,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               // كلمة المرور مع زر إظهار/إخفاء
               _buildTextField(
                 controller: _passwordController,
-                label: "كلمة المرور",
+                label: _text('كلمة المرور', 'Password'),
                 icon: Icons.lock_rounded,
                 obscure: _obscurePassword,
                 suffixIcon: IconButton(
@@ -285,7 +289,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
                 validator: (v) {
                   if (v == null || v.length < 6) {
-                    return 'كلمة المرور يجب ألا تقل عن 6 أحرف';
+                    return _text('كلمة المرور يجب ألا تقل عن 6 أحرف', 'Password must be at least 6 characters');
                   }
                   return null;
                 },
@@ -316,8 +320,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Text(
-                          "تسجيل الحساب",
+                      : Text(
+                          _text('تسجيل الحساب', 'Create account'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
