@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class WalletTopupReviewScreen extends StatefulWidget {
   const WalletTopupReviewScreen({super.key});
@@ -21,6 +22,14 @@ class _WalletTopupReviewScreenState extends State<WalletTopupReviewScreen> {
     } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر تحميل الطلبات: ' + e.toString()))); }
     finally { if (mounted) setState(() => loading = false); }
   }
+  Future<void> openReceipt(String path) async {
+    try {
+      final url = await db.storage.from('wallet-receipts').createSignedUrl(path, 300);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر فتح الإيصال: ' + e.toString())));
+    }
+  }
   Future<void> review(Map<String,dynamic> row, bool approve) async {
     final note = TextEditingController();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: Text(approve ? 'اعتماد الشحن' : 'رفض الطلب'), content: TextField(controller: note, decoration: const InputDecoration(labelText: 'ملاحظة للمستخدم (اختياري)')), actions: [TextButton(onPressed: () => Navigator.pop(ctx,false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(ctx,true), child: const Text('تأكيد'))]));
@@ -41,6 +50,7 @@ class _WalletTopupReviewScreenState extends State<WalletTopupReviewScreen> {
       Text(r['user_email']?.toString() ?? ''),
       Text(r['payment_method']=='bank_transfer'?'تحويل بنكي':'محفظة إلكترونية'),
       if(r['sender_reference']!=null) Text('مرجع التحويل: ' + r['sender_reference'].toString()),
+      if(r['receipt_path']!=null) Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:()=>openReceipt(r['receipt_path'].toString()),icon:const Icon(Icons.receipt_long),label:const Text('عرض إيصال الدفع'))),
       Text('الحالة: ' + r['status'].toString()),
       if(pending) Row(mainAxisAlignment:MainAxisAlignment.end,children:[TextButton(onPressed:()=>review(r,false),child:const Text('رفض')),FilledButton(onPressed:()=>review(r,true),child:const Text('اعتماد الشحن'))]),
     ])));})),
