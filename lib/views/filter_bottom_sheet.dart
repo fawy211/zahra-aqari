@@ -184,7 +184,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
         (minAreaText.isNotEmpty && minArea == null) ||
         (maxAreaText.isNotEmpty && maxArea == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أدخل أرقامًا صحيحة للسعر والمساحة')),
+        SnackBar(content: Text(_localized('أدخل أرقامًا صحيحة للسعر والمساحة'))),
       );
       return;
     }
@@ -193,7 +193,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
         (minArea != null && maxArea != null && minArea > maxArea)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('تأكد أن الحد الأدنى لا يتجاوز الحد الأعلى'),
+          content: Text(_localized('تأكد أن الحد الأدنى لا يتجاوز الحد الأعلى')),
         ),
       );
       return;
@@ -320,6 +320,30 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     return number;
   }
 
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+  String _localized(String value) {
+    if (!_isEnglish) return value;
+    const labels = <String, String>{
+      'تصفية البحث المتقدم': 'Advanced filters', 'إعادة ضبط': 'Reset', 'المحافظة': 'Governorate',
+      'التصنيف الرئيسي': 'Main category', 'نوع العقار الفرعي': 'Property type', 'المدينة (اختياري)': 'City (optional)',
+      'الشارع': 'Street', 'كلمة في عنوان الإعلان': 'Keyword in ad title', 'عدد الغرف': 'Bedrooms',
+      'غرفة واحدة': '1 room', 'غرفتان': '2 rooms', '3 غرف': '3 rooms', '4 غرف': '4 rooms', '5 غرف': '5 rooms',
+      '6 غرف': '6 rooms', '7 غرف': '7 rooms', '8 غرف': '8 rooms', '9 غرف': '9 rooms', '10 غرف': '10 rooms', 'أكثر من 10': 'More than 10',
+      'الطابق': 'Floor', 'رقم الدور (أكثر من 10)': 'Floor number (above 10)', 'المرافق العامة': 'Utilities', 'الكماليات': 'Amenities',
+      'مستوى التشطيب': 'Finishing level', 'متشطب': 'Finished', 'سوبر لوكس': 'Super deluxe', 'لوكس': 'Deluxe', 'نصف تشطيب': 'Semi-finished',
+      'على المحارة': 'Core and shell', 'بدون تشطيب': 'Unfinished', 'الترا سوبر لوكس': 'Ultra super deluxe', 'النشاط الزراعي': 'Agricultural activity',
+      'مزروعة': 'Cultivated', 'غير مزروعة': 'Not cultivated', 'نوع التربة': 'Soil type', 'طينية': 'Clay', 'رملية': 'Sandy', 'جيرية': 'Limestone',
+      'أخرى': 'Other', 'نظام الري': 'Irrigation system', 'نيلي': 'Canal water', 'آبار': 'Wells', 'وحدة المساحة': 'Area unit',
+      'فدان': 'Feddan', 'قيراط': 'Qirat', 'سهم': 'Sahm', 'متر مربع': 'Square meters', 'أقل سعر (ج.م)': 'Minimum price (EGP)',
+      'أعلى سعر (ج.م)': 'Maximum price (EGP)', 'أقل مساحة': 'Minimum area', 'أكبر مساحة': 'Maximum area', 'صفة المعلن': 'Advertiser type',
+      'مالك': 'Owner', 'وسيط': 'Broker', 'وسيط (سمسار)': 'Broker', 'شركة': 'Company', 'شركة عقارية': 'Real estate company',
+      'طريقة التواصل': 'Contact method', 'واتساب': 'WhatsApp', 'مكالمات': 'Phone calls', 'شات': 'Chat', 'الكل': 'All',
+      'قابل للتفاوض': 'Negotiable', 'نعم': 'Yes', 'لا': 'No', 'تطبيق الفلتر': 'Apply filters',
+      'أدخل أرقامًا صحيحة للسعر والمساحة': 'Enter valid numbers for price and area', 'تأكد أن الحد الأدنى لا يتجاوز الحد الأعلى': 'Make sure minimum values do not exceed maximum values'
+    };
+    return labels[value] ?? value;
+  }
+
   @override
   Widget build(BuildContext context) {
     final availableSubTypes = _selectedMainCategory != null
@@ -347,13 +371,13 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "تصفية البحث المتقدم",
+              Text(
+                _localized('تصفية البحث المتقدم'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               TextButton(
                 onPressed: _resetFilters,
-                child: const Text("إعادة ضبط",
+                child: Text(_localized('إعادة ضبط'),
                     style: TextStyle(color: Colors.red)),
               ),
             ],
@@ -511,7 +535,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ],
 
                   // Utilities
-                  const Text('المرافق العامة', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(_localized('المرافق العامة'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   Wrap(
                     spacing: 6,
                     children: const {
@@ -534,7 +558,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   const SizedBox(height: 12),
 
                   // Amenities
-                  const Text('الكماليات', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(_localized('الكماليات'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
@@ -743,8 +767,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                 ),
               ),
               onPressed: _apply,
-              child: const Text(
-                "تطبيق الفلتر",
+              child: Text(
+                _localized('تطبيق الفلتر'),
                 style: TextStyle(
                     fontSize: 16,
                     color: Colors.white,
@@ -759,7 +783,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
 
   InputDecoration _inputDec(String label) {
     return InputDecoration(
-      labelText: label,
+      labelText: _localized(label),
       border: const OutlineInputBorder(
         borderSide: BorderSide(color: Colors.black, width: 1.2),
       ),
