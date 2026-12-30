@@ -308,6 +308,16 @@ FROM public.profiles;
 
 GRANT SELECT ON public.profiles_public TO authenticated;
 
+-- Public badge lookup exposes only IDs of verified organizations and badge booleans.
+CREATE OR REPLACE VIEW public.organization_badges_public
+WITH (security_barrier = true)
+AS
+SELECT id, is_verified_office, is_verified_company
+FROM public.profiles
+WHERE is_verified_office = true OR is_verified_company = true;
+
+GRANT SELECT ON public.organization_badges_public TO anon, authenticated;
+
 CREATE OR REPLACE VIEW public.companies_public
 WITH (security_barrier = true)
 AS
