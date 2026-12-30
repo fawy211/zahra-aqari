@@ -276,6 +276,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final theme = Theme.of(context);
     final List<Widget> screens = [
       _buildHomeBody(),
       FavoritesView(),
@@ -283,7 +285,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: _currentIndex == 0
           ? PreferredSize(
               preferredSize: Size.fromHeight(110),
@@ -315,24 +317,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             }
             setState(() => _currentIndex = index);
           },
-          selectedItemColor: const Color(0xFF003366),
-          unselectedItemColor: Colors.grey,
-          backgroundColor: Colors.white,
+          selectedItemColor: theme.colorScheme.primary,
+          unselectedItemColor: theme.colorScheme.onSurfaceVariant,
+          backgroundColor: theme.colorScheme.surface,
           type: BottomNavigationBarType.fixed,
           elevation: 0,
           items: const [
             BottomNavigationBarItem(
-                icon: Icon(Icons.home_rounded), label: "الرئيسية"),
+                icon: Icon(Icons.home_rounded), label: isArabic ? 'الرئيسية' : 'Home'),
             BottomNavigationBarItem(
-                icon: Icon(Icons.favorite_rounded), label: "المفضلة"),
+                icon: Icon(Icons.favorite_rounded), label: isArabic ? 'المفضلة' : 'Favorites'),
             BottomNavigationBarItem(
-                icon: Icon(Icons.person_rounded), label: "حسابي"),
+                icon: Icon(Icons.person_rounded), label: isArabic ? 'حسابي' : 'Profile'),
           ],
         ),
       ),
       floatingActionButton: _currentIndex == 0
           ? FloatingActionButton.extended(
-              backgroundColor: const Color(0xFF003366),
+              backgroundColor: theme.colorScheme.primary,
               onPressed: () {
                 Navigator.push(
                   context,
@@ -340,8 +342,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 );
               },
               icon: const Icon(Icons.add, color: Colors.white),
-              label: const Text(
-                "إضافة إعلان",
+              label: Text(
+                isArabic ? 'إضافة إعلان' : 'Post an Ad',
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -353,6 +355,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildHomeBody() {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final filterParams = FilterParams(
       advancedFilters: _advancedFilters,
       sortFilter: _selectedFilter,
@@ -375,8 +378,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const Icon(Icons.search_off_rounded,
                           size: 64, color: Colors.grey),
                       const SizedBox(height: 12),
-                      const Text(
-                        "لا توجد عقارات مطابقة للبحث حالياً",
+                      Text(
+                        isArabic
+                            ? 'لا توجد عقارات مطابقة للبحث حالياً'
+                            : 'No properties match your search right now',
                         style: TextStyle(
                             color: Colors.grey,
                             fontSize: 15,
@@ -387,7 +392,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         TextButton.icon(
                           onPressed: _clearFilters,
                           icon: const Icon(Icons.refresh, size: 18),
-                          label: const Text("إلغاء الفلاتر وعرض الكل"),
+                          label: Text(isArabic ? 'إلغاء الفلاتر وعرض الكل' : 'Clear filters and show all'),
                           style: TextButton.styleFrom(
                             foregroundColor: const Color(0xFF003366),
                           ),
@@ -458,8 +463,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       size: 42,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'تعذر تحميل العقارات. تحقق من اتصالك وحاول مرة أخرى.',
+                    Text(
+                      isArabic
+                          ? 'تعذر تحميل العقارات. تحقق من اتصالك وحاول مرة أخرى.'
+                          : 'Could not load properties. Check your connection and try again.',
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
@@ -470,7 +477,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         );
                       },
                       icon: const Icon(Icons.refresh),
-                      label: const Text('إعادة المحاولة'),
+                      label: Text(isArabic ? 'إعادة المحاولة' : 'Retry'),
                     ),
                   ],
                 ),
@@ -483,6 +490,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildFilterHeader() {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final int activeFiltersCount = _advancedFilters.values.where((value) {
       if (value == null) return false;
       if (value is List) return value.isNotEmpty;
@@ -499,20 +507,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFF003366)),
                 borderRadius: BorderRadius.circular(12),
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: _selectedFilter,
                   isExpanded: true,
-                  icon: const Icon(Icons.sort, color: Color(0xFF003366)),
-                  items: const [
-                    DropdownMenuItem(value: 'الأحدث', child: Text('الأحدث')),
-                    DropdownMenuItem(value: 'الأقدم', child: Text('الأقدم')),
-                    DropdownMenuItem(value: 'السعر الأقل', child: Text('السعر الأقل')),
-                    DropdownMenuItem(value: 'السعر الأعلى', child: Text('السعر الأعلى')),
-                    DropdownMenuItem(value: 'المساحة الأصغر', child: Text('المساحة الأصغر')),
-                    DropdownMenuItem(value: 'المساحة الأكبر', child: Text('المساحة الأكبر')),
+                  icon: Icon(Icons.sort, color: Theme.of(context).colorScheme.primary),
+                  items: [
+                    DropdownMenuItem(value: 'الأحدث', child: Text(isArabic ? 'الأحدث' : 'Newest')),
+                    DropdownMenuItem(value: 'الأقدم', child: Text(isArabic ? 'الأقدم' : 'Oldest')),
+                    DropdownMenuItem(value: 'السعر الأقل', child: Text(isArabic ? 'السعر الأقل' : 'Lowest price')),
+                    DropdownMenuItem(value: 'السعر الأعلى', child: Text(isArabic ? 'السعر الأعلى' : 'Highest price')),
+                    DropdownMenuItem(value: 'المساحة الأصغر', child: Text(isArabic ? 'المساحة الأصغر' : 'Smallest area')),
+                    DropdownMenuItem(value: 'المساحة الأكبر', child: Text(isArabic ? 'المساحة الأكبر' : 'Largest area')),
                   ],
                   onChanged: (value) {
                     if (value != null) setState(() => _selectedFilter = value);
