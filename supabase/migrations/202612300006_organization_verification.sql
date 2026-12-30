@@ -351,7 +351,7 @@ GRANT SELECT ON public.organization_badges_public TO anon, authenticated;
 CREATE OR REPLACE VIEW public.companies_public
 WITH (security_barrier = true)
 AS
-SELECT c.id, c.name,
+SELECT c.id, c.owner_id, c.name,
        c.metadata ->> 'business_field' AS business_field,
        c.created_at,
        coalesce(p.is_verified_company, false) AS is_verified
