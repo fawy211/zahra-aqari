@@ -536,7 +536,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('الفلاتر'),
+                Text(isArabic ? 'الفلاتر' : 'Filters'),
                 if (activeFiltersCount > 0) ...[
                   const SizedBox(width: 6),
                   Container(
@@ -558,8 +558,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF003366),
-              side: const BorderSide(color: Color(0xFF003366)),
+              foregroundColor: Theme.of(context).colorScheme.primary,
+              side: BorderSide(color: Theme.of(context).colorScheme.primary),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -590,10 +590,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-      child: const Center(
+      child: Center(
         child: Text(
-          "إعلان مميز لشركاء زهرة",
-          style: TextStyle(
+          Localizations.localeOf(context).languageCode == 'ar'
+              ? 'إعلان مميز لشركاء زهرة'
+              : 'Featured ad for Zahra partners',
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -610,12 +612,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         property.metadata['rooms'] ??
         property.metadata['عدد_الغرف'];
     if (rooms != null && rooms.toString().trim().isNotEmpty) {
-      features.add("${PropertyMapper.displayValue(rooms)} غرف");
+      final roomLabel = Localizations.localeOf(context).languageCode == 'ar' ? 'غرف' : 'rooms';
+      features.add('${PropertyMapper.displayValue(rooms)} $roomLabel');
     }
 
     final furnished = property.metadata['مفروش'] ?? property.metadata['is_furnished'];
     if (PropertyMapper.displayValue(furnished) == 'نعم') {
-      features.add("مفروش");
+      features.add(Localizations.localeOf(context).languageCode == 'ar' ? 'مفروش' : 'Furnished');
     }
 
     return features;
