@@ -46,6 +46,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - app_icon.png
   generate: true
 
 # إعدادات أيقونة التطبيق
