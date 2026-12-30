@@ -26,6 +26,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
   String? _isNegotiable;
   String? _selectedRooms;
   String? _selectedFloor;
+  final Set<String> _selectedAmenities = {};
   final TextEditingController _cityController = TextEditingController();
 
   final TextEditingController _minPriceController = TextEditingController();
@@ -52,6 +53,10 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     _isNegotiable = _normalizeYesNo(widget.initialFilters['is_negotiable']);
     _selectedRooms = widget.initialFilters['rooms']?.toString();
     _selectedFloor = widget.initialFilters['floor']?.toString();
+    final initialAmenities = widget.initialFilters['amenities'];
+    if (initialAmenities is List) {
+      _selectedAmenities.addAll(initialAmenities.map((value) => value.toString()));
+    }
 
     _cityController.text = widget.initialFilters['city']?.toString() ?? '';
     _minPriceController.text =
@@ -84,6 +89,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       _isNegotiable = null;
       _selectedRooms = null;
       _selectedFloor = null;
+      _selectedAmenities.clear();
       _cityController.clear();
       _minPriceController.clear();
       _maxPriceController.clear();
@@ -132,6 +138,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       'is_negotiable': _isNegotiable,
       'rooms': _selectedRooms,
       'floor': _selectedFloor,
+      'amenities': _selectedAmenities.toList()..sort(),
       'min_price': minPrice?.toString(),
       'max_price': maxPrice?.toString(),
       'min_area': minArea?.toString(),
@@ -368,6 +375,36 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                       DropdownMenuItem(value: 'roof', child: Text('الروف / الأخير')),
                     ],
                     onChanged: (value) => setState(() => _selectedFloor = value),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Amenities
+                  const Text('الكماليات', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    children: {
+                      'elevator': 'أسانسير',
+                      'garage': 'جراج',
+                      'balcony': 'شرفة',
+                      'security': 'أمن',
+                      'garden': 'حديقة خاصة',
+                      'heating': 'تدفئة',
+                      'ac': 'تكييف',
+                      'central_ac': 'تكييف مركزي',
+                      'intercom': 'إنتركم',
+                    }.entries.map((entry) => FilterChip(
+                      label: Text(entry.value),
+                      selected: _selectedAmenities.contains(entry.key),
+                      onSelected: (selected) => setState(() {
+                        if (selected) {
+                          _selectedAmenities.add(entry.key);
+                        } else {
+                          _selectedAmenities.remove(entry.key);
+                        }
+                      }),
+                    )).toList(),
                   ),
                   const SizedBox(height: 12),
 
