@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -86,25 +87,35 @@ class _DetailsScreenState extends State<DetailsScreen> {
       await _favoriteService.toggleFavorite(propertyId);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _favoriteService.isSignedOut
-                ? 'سجّل الدخول أولاً لاستخدام المفضلة.'
-                : 'تعذر تحديث المفضلة. حاول مرة أخرى.',
+      if (_favoriteService.isSignedOut) {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const LoginRequiredView(
+              message: 'سجّل الدخول أولاً حتى تتمكن من حفظ العقار في المفضلة.',
+            ),
           ),
-          backgroundColor: Colors.orange,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تعذر تحديث المفضلة. حاول مرة أخرى.'),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
   Future<void> _showReportDialog() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('سجّل الدخول أولاً للإبلاغ عن الإعلان.')),
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const LoginRequiredView(
+            message: 'سجّل الدخول أولاً حتى تتمكن من الإبلاغ عن الإعلان.',
+          ),
+        ),
       );
       return;
     }
@@ -896,8 +907,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
     if (currentUserId == null || currentUserId.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        const SnackBar(content: Text('يرجى تسجيل الدخول لبدء محادثة')),
+      await Navigator.of(this.context).push(
+        MaterialPageRoute(
+          builder: (_) => const LoginRequiredView(
+            message: 'سجّل الدخول أولاً حتى تتمكن من التواصل مع صاحب العقار.',
+          ),
+        ),
       );
       return;
     }
@@ -960,6 +975,16 @@ class _DetailsScreenState extends State<DetailsScreen> {
   }
 
   void _showContactOptions(BuildContext context) {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const LoginRequiredView(
+            message: 'سجّل الدخول أولاً حتى تتمكن من التواصل مع المعلن.',
+          ),
+        ),
+      );
+      return;
+    }
     final String phone = _currentProperty.phone;
     final supabase = Supabase.instance.client;
     final currentUserId = supabase.auth.currentUser?.id ?? '';
