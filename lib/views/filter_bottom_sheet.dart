@@ -72,20 +72,37 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       _selectedType = null;
     }
     _selectedFinishing = _normalizeFinishing(widget.initialFilters['finishing']);
+    const finishingOptions = {'متشطب','سوبر لوكس','لوكس','نصف تشطيب','على المحارة','بدون تشطيب','الترا سوبر لوكس'};
+    if (!finishingOptions.contains(_selectedFinishing)) _selectedFinishing = null;
     _advertiserType = _normalizeAdvertiser(widget.initialFilters['advertiser_type']);
+    if (!_advertiserTypeInOptions(_advertiserType)) _advertiserType = null;
     _isNegotiable = _normalizeYesNo(widget.initialFilters['is_negotiable']);
-    _selectedRooms = widget.initialFilters['rooms']?.toString();
+    const roomOptions = {'1','2','3','4','5','6','7','8','9','10','+10'};
+    final initialRoom = widget.initialFilters['rooms']?.toString();
+    _selectedRooms = initialRoom == 'أكثر من 10' ? '+10' :
+        (roomOptions.contains(initialRoom) ? initialRoom : null);
     final initialFloors = widget.initialFilters['floor'];
     if (initialFloors is List) {
       _selectedFloors.addAll(initialFloors.map((value) => value.toString()));
     } else if (initialFloors != null) {
       _selectedFloors.add(initialFloors.toString());
     }
-    _selectedAgriculturalActivity = widget.initialFilters['agricultural_activity']?.toString();
-    _selectedSoilType = widget.initialFilters['soil_type']?.toString();
-    _selectedIrrigationSystem = widget.initialFilters['irrigation_system']?.toString();
-    _selectedAreaUnit = widget.initialFilters['area_unit']?.toString();
-    _selectedContactMethod = widget.initialFilters['contact_method']?.toString();
+    const activityOptions = {'مزروعة','غير مزروعة'};
+    const soilOptions = {'طينية','رملية','جيرية','اخرى'};
+    const irrigationOptions = {'نيلي','ابار','اخرى'};
+    const areaUnitOptions = {'فدان','قيراط','سهم','م²'};
+    const contactOptions = {'whatsapp','call','chat','all'};
+    final activity = widget.initialFilters['agricultural_activity']?.toString();
+    final soil = widget.initialFilters['soil_type']?.toString().replaceAll('أ', 'ا');
+    final irrigation = widget.initialFilters['irrigation_system']?.toString()
+        .replaceAll('آ', 'ا').replaceAll('أ', 'ا');
+    final areaUnit = widget.initialFilters['area_unit']?.toString();
+    final contact = widget.initialFilters['contact_method']?.toString();
+    _selectedAgriculturalActivity = activityOptions.contains(activity) ? activity : null;
+    _selectedSoilType = soilOptions.contains(soil) ? soil : null;
+    _selectedIrrigationSystem = irrigationOptions.contains(irrigation) ? irrigation : null;
+    _selectedAreaUnit = areaUnitOptions.contains(areaUnit) ? areaUnit : null;
+    _selectedContactMethod = contactOptions.contains(contact) ? contact : null;
     final initialUtilities = widget.initialFilters['utilities'];
     if (initialUtilities is List) {
       _selectedUtilities.addAll(initialUtilities.map((value) => value.toString()));
@@ -218,6 +235,9 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     widget.onApplyFilters(filters);
     Navigator.pop(context);
   }
+
+  bool _advertiserTypeInOptions(String? value) =>
+      value == 'مالك' || value == 'وسيط' || value == 'شركة';
 
   String? _normalizeGovernorate(dynamic value) {
     if (value == null) return null;
