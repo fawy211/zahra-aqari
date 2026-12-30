@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/property_models.dart';
 import 'property_details_screen.dart';
