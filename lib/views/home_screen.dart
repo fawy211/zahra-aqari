@@ -162,8 +162,16 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
     query = query.eq('is_negotiable', isNegotiable);
   }
 
-  final bool isAscending = params.sortFilter == 'الأقدم';
-  final orderedQuery = query.order('created_at', ascending: isAscending);
+  final sortOptions = <String, (String, bool)>{
+    'الأحدث': ('created_at', false),
+    'الأقدم': ('created_at', true),
+    'السعر الأقل': ('price', true),
+    'السعر الأعلى': ('price', false),
+    'المساحة الأصغر': ('area', true),
+    'المساحة الأكبر': ('area', false),
+  };
+  final sort = sortOptions[params.sortFilter] ?? sortOptions['الأحدث']!;
+  final orderedQuery = query.order(sort.$1, ascending: sort.$2);
 
   final response = await orderedQuery.limit(100);
   return (response as List).map((doc) => PropertyModel.fromMap(doc)).toList();
