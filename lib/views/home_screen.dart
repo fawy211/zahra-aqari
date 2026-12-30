@@ -524,6 +524,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
+          const SizedBox(width: 10),
+          OutlinedButton.icon(
+            onPressed: _openFilterBottomSheet,
+            icon: const Icon(Icons.tune_rounded, size: 19),
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('الفلاتر'),
+                if (activeFiltersCount > 0) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF003366),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$activeFiltersCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF003366),
+              side: const BorderSide(color: Color(0xFF003366)),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
         ],
       ),
     );
