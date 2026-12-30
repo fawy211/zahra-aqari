@@ -339,6 +339,7 @@ FROM public.profiles;
 GRANT SELECT ON public.profiles_public TO authenticated;
 
 -- Public badge lookup exposes only IDs of verified organizations and badge booleans.
+-- Keep the existing companies_public view unchanged to preserve its established column order.
 CREATE OR REPLACE VIEW public.organization_badges_public
 WITH (security_barrier = true)
 AS
@@ -347,17 +348,5 @@ FROM public.profiles
 WHERE is_verified_office = true OR is_verified_company = true;
 
 GRANT SELECT ON public.organization_badges_public TO anon, authenticated;
-
-CREATE OR REPLACE VIEW public.companies_public
-WITH (security_barrier = true)
-AS
-SELECT c.id, c.owner_id, c.name,
-       c.metadata ->> 'business_field' AS business_field,
-       c.created_at,
-       coalesce(p.is_verified_company, false) AS is_verified
-FROM public.companies c
-LEFT JOIN public.profiles p ON p.id = c.owner_id;
-
-GRANT SELECT ON public.companies_public TO anon, authenticated;
 
 COMMIT;
