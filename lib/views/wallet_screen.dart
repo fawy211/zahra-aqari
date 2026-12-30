@@ -34,9 +34,10 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> requestTopup() async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final availableMethods = paymentMethods.where((m) => m['enabled'] == true).toList();
     if (availableMethods.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(Localizations.localeOf(context).languageCode == 'ar' ? 'لا توجد وسيلة دفع متاحة حالياً. يرجى المحاولة لاحقاً.' : 'No payment method is currently available. Please try again later.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isArabic ? 'لا توجد وسيلة دفع متاحة حالياً. يرجى المحاولة لاحقاً.' : 'No payment method is currently available. Please try again later.')));
       return;
     }
     final amount = TextEditingController();
@@ -82,7 +83,9 @@ class _WalletScreenState extends State<WalletScreen> {
           await db.storage.from('wallet-receipts').uploadBinary(path, await receipt!.readAsBytes(), fileOptions: FileOptions(contentType: mime, upsert: false));
           await db.rpc('wallet_attach_topup_receipt', params: {'p_request_id': requestId, 'p_receipt_path': path});
         }
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(receipt == null ? isArabic ? 'تم إرسال طلب الشحن للمراجعة' : 'Top-up request submitted for review' : isArabic ? 'تم إرسال الطلب وإرفاق الإيصال' : 'Request submitted with receipt')));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(receipt == null
+            ? (isArabic ? 'تم إرسال طلب الشحن للمراجعة' : 'Top-up request submitted for review')
+            : (isArabic ? 'تم إرسال الطلب وإرفاق الإيصال' : 'Request submitted with receipt'))));
         await load();
       } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((isArabic ? 'تعذر إرسال الطلب: ' : 'Could not submit request: ') + e.toString()))); }
     }
