@@ -202,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: resetEmailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  labelText: "البريد الإلكتروني",
+                  labelText: _isEnglish ? 'Email address' : 'البريد الإلكتروني',
                   labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
                   prefixIcon:
                       const Icon(Icons.email_rounded, color: Color(0xFF003366)),
@@ -228,11 +228,11 @@ class _LoginScreenState extends State<LoginScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("إلغاء", style: TextStyle(color: Colors.grey)),
+              child: Text(_isEnglish ? 'Cancel' : 'إلغاء', style: const TextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF003366),
+                backgroundColor: theme.colorScheme.primary,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8)),
               ),
@@ -262,7 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (mounted) setState(() => _isLoading = false);
                 }
               },
-              child: const Text("إرسال", style: TextStyle(color: Colors.white)),
+              child: Text(_isEnglish ? 'Send' : 'إرسال', style: const TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -287,13 +287,16 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: const Color(0xFF003366),
         title: Text(
-          _isLoginMode ? "تسجيل الدخول - زهرة" : "إنشاء حساب جديد - زهرة",
+          _isLoginMode ? (_isEnglish ? 'Sign in - Zahra' : 'تسجيل الدخول - زهرة') : (_isEnglish ? 'Create account - Zahra' : 'إنشاء حساب جديد - زهرة'),
           style: const TextStyle(
               color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
         ),
@@ -345,8 +348,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       duration: const Duration(milliseconds: 300),
                       child: Text(
                         _isLoginMode
-                            ? "مرحباً بك مجدداً، سجل دخولك للمتابعة"
-                            : "أنشئ حسابك الجديد وابدأ عرض عقارك",
+                            ? (_isEnglish ? 'Welcome back. Sign in to continue.' : 'مرحباً بك مجدداً، سجل دخولك للمتابعة')
+                            : (_isEnglish ? 'Create your account and start listing your property.' : 'أنشئ حسابك الجديد وابدأ عرض عقارك'),
                         key: ValueKey<bool>(_isLoginMode),
                         style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                         textAlign: TextAlign.center,
@@ -362,7 +365,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: TextFormField(
                           controller: _nameController,
                           decoration: InputDecoration(
-                            labelText: "الاسم الكامل",
+                            labelText: _isEnglish ? 'Full name' : 'الاسم الكامل',
                             labelStyle: const TextStyle(
                                 color: Colors.grey, fontSize: 14),
                             prefixIcon: const Icon(Icons.person_rounded,
@@ -387,7 +390,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           validator: (value) {
                             if (!_isLoginMode &&
                                 (value == null || value.isEmpty)) {
-                              return "يرجى إدخال الاسم";
+                              return _isEnglish ? 'Please enter your name' : 'يرجى إدخال الاسم';
                             }
                             return null;
                           },
@@ -404,7 +407,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       DropdownButtonFormField<String>(
                         value: _selectedAccountType,
                         decoration: InputDecoration(
-                          labelText: 'نوع الحساب',
+                          labelText: _isEnglish ? 'Account type' : 'نوع الحساب',
                           prefixIcon: const Icon(Icons.badge_outlined,
                               color: Color(0xFF003366)),
                           filled: true,
@@ -413,18 +416,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'individual',
-                            child: Text('مستخدم فرد'),
+                            child: Text(_isEnglish ? 'Individual' : 'مستخدم فرد'),
                           ),
                           DropdownMenuItem(
                             value: 'office',
-                            child: Text('مكتب عقاري'),
+                            child: Text(_isEnglish ? 'Real estate office' : 'مكتب عقاري'),
                           ),
                           DropdownMenuItem(
                             value: 'company',
-                            child: Text('شركة عقارية'),
+                            child: Text(_isEnglish ? 'Real estate company' : 'شركة عقارية'),
                           ),
                         ],
                         onChanged: _isLoading
@@ -441,8 +444,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _companyNameController,
                           decoration: InputDecoration(
                             labelText: _selectedAccountType == 'office'
-                                ? 'اسم المكتب العقاري'
-                                : 'اسم الشركة العقارية',
+                                ? (_isEnglish ? 'Office name' : 'اسم المكتب العقاري')
+                                : (_isEnglish ? 'Company name' : 'اسم الشركة العقارية'),
                             prefixIcon: const Icon(Icons.business_outlined,
                                 color: Color(0xFF003366)),
                             filled: true,
@@ -454,7 +457,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           validator: (value) => !_isLoginMode &&
                                   _selectedAccountType != 'individual' &&
                                   (value == null || value.trim().isEmpty)
-                              ? 'يرجى إدخال اسم الجهة'
+                              ? (_isEnglish ? 'Please enter the organization name' : 'يرجى إدخال اسم الجهة')
                               : null,
                         ),
                         const SizedBox(height: 16),
@@ -463,7 +466,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
-                          labelText: 'رقم الهاتف',
+                          labelText: _isEnglish ? 'Phone number' : 'رقم الهاتف',
                           prefixIcon: const Icon(Icons.phone_outlined,
                               color: Color(0xFF003366)),
                           filled: true,
@@ -474,7 +477,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         validator: (value) => !_isLoginMode &&
                                 (value == null || value.trim().length < 10)
-                            ? 'يرجى إدخال رقم هاتف صحيح'
+                            ? (_isEnglish ? 'Please enter a valid phone number' : 'يرجى إدخال رقم هاتف صحيح')
                             : null,
                       ),
                       const SizedBox(height: 16),
@@ -518,7 +521,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _passwordController,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
-                        labelText: "كلمة المرور",
+                        labelText: _isEnglish ? 'Password' : 'كلمة المرور',
                         labelStyle:
                             const TextStyle(color: Colors.grey, fontSize: 14),
                         prefixIcon: const Icon(Icons.lock_rounded,
