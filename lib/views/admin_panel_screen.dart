@@ -4,6 +4,7 @@ import 'package:aqari_app/services/admin_service.dart';
 import 'admin/reports_review_screen.dart';
 import 'admin/admin_management_screen.dart';
 import 'admin/wallet_topup_review_screen.dart';
+import 'admin/wallet_payment_methods_screen.dart';
 
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
@@ -29,6 +30,11 @@ class AdminPanelScreen extends StatelessWidget {
             tooltip: 'طلبات شحن المحافظ',
             icon: const Icon(Icons.account_balance_wallet_outlined),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletTopupReviewScreen())),
+          ),
+          IconButton(
+            tooltip: 'إدارة بيانات الدفع',
+            icon: const Icon(Icons.payment_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletPaymentMethodsScreen())),
           ),
           IconButton(
             tooltip: 'مراجعة البلاغات',
