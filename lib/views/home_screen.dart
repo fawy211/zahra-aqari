@@ -322,13 +322,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           backgroundColor: theme.colorScheme.surface,
           type: BottomNavigationBarType.fixed,
           elevation: 0,
-          items: const [
+          items: [
             BottomNavigationBarItem(
-                icon: Icon(Icons.home_rounded), label: isArabic ? 'الرئيسية' : 'Home'),
+                icon: const Icon(Icons.home_rounded), label: isArabic ? 'الرئيسية' : 'Home'),
             BottomNavigationBarItem(
-                icon: Icon(Icons.favorite_rounded), label: isArabic ? 'المفضلة' : 'Favorites'),
+                icon: const Icon(Icons.favorite_rounded), label: isArabic ? 'المفضلة' : 'Favorites'),
             BottomNavigationBarItem(
-                icon: Icon(Icons.person_rounded), label: isArabic ? 'حسابي' : 'Profile'),
+                icon: const Icon(Icons.person_rounded), label: isArabic ? 'حسابي' : 'Profile'),
           ],
         ),
       ),
