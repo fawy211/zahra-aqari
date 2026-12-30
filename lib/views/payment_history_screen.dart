@@ -54,9 +54,11 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     super.dispose();
   }
 
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+
   @override
   Widget build(BuildContext context) {
-    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    final isEnglish = _isEnglish;
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -115,7 +117,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
           }
 
           if (_userId == null) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
@@ -140,7 +142,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                     Icon(Icons.history_toggle_off_rounded,
                         size: 56, color: Colors.grey.shade400),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       isEnglish ? 'No payment transactions yet.' : 'لا توجد عمليات دفع مسجلة حتى الآن',
                       style: TextStyle(color: Colors.grey, fontSize: 15),
                     ),
@@ -264,7 +266,7 @@ class PaymentCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    isEnglish ? 'Promotion duration: $days days' : 'مدة التمييز: $days يوم',
+                    _isEnglish ? 'Promotion duration: $days days' : 'مدة التمييز: $days يوم',
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
