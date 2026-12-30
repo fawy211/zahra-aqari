@@ -16,6 +16,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   final SupabaseClient _supabase = Supabase.instance.client;
   late final Future<List<SubscriptionPlan>> _plansFuture;
 
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+  String _text(String ar, String en) => _isEnglish ? en : ar;
+
   @override
   void initState() {
     super.initState();
@@ -114,8 +117,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text(
-          'الاشتراك فى منصة زهره العقارية',
+        title: Text(
+          _text('الاشتراك فى منصة زهره العقارية', 'Zahra subscription plans'),
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -136,7 +139,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             );
           }
           if (snapshot.hasError) {
-            return const Center(
+            return Center(
               child: Text(_text('تعذر تحميل الباقات حالياً. حاول مرة أخرى لاحقاً.', 'Could not load plans. Please try again later.')), 
             );
           }
