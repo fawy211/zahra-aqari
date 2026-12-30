@@ -56,11 +56,13 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.grey[50], // لون خلفية موحد ومريح
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          "سجل العمليات المالية",
+        title: Text(
+          isEnglish ? 'Payment history' : 'سجل العمليات المالية',
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -104,7 +106,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                     OutlinedButton.icon(
                       onPressed: _retryPayments,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('إعادة المحاولة'),
+                      label: Text(isEnglish ? 'Retry' : 'إعادة المحاولة'),
                     ),
                   ],
                 ),
@@ -117,7 +119,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'سجّل الدخول لعرض سجل العمليات المالية.',
+                  isEnglish ? 'Sign in to view your payment history.' : 'سجّل الدخول لعرض سجل العمليات المالية.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
@@ -139,7 +141,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         size: 56, color: Colors.grey.shade400),
                     const SizedBox(height: 12),
                     const Text(
-                      "لا توجد عمليات دفع مسجلة حتى الآن",
+                      isEnglish ? 'No payment transactions yet.' : 'لا توجد عمليات دفع مسجلة حتى الآن',
                       style: TextStyle(color: Colors.grey, fontSize: 15),
                     ),
                   ],
@@ -262,7 +264,7 @@ class PaymentCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "مدة التمييز: $days يوم",
+                    isEnglish ? 'Promotion duration: $days days' : 'مدة التمييز: $days يوم',
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
