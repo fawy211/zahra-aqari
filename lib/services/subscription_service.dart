@@ -12,22 +12,22 @@ class SubscriptionService {
   /// جلب الخطط من قاعدة بيانات Supabase (مع العودة للقائمة المحلية عند حدوث خطأ)
   Future<List<SubscriptionPlan>> fetchPlans() async {
     try {
-      final response = await _supabase.from('subscription_plans').select();
+      final response = await _supabase.from('subscription_plans').select().eq('is_active', true).order('price');
 
       if ((response as List).isNotEmpty) {
         return (response as List).map((data) {
+          final features = Map<String, dynamic>.from(data['features'] as Map? ?? {});
           return SubscriptionPlan(
             id: data['id']?.toString() ?? '',
             name: data['name'] as String? ?? '',
             price: data['price'] is num
                 ? (data['price'] as num).toDouble()
                 : double.tryParse('${data['price']}') ?? 0,
-            maxAdsPerMonth: data['max_ads_per_month'] is num
-                ? (data['max_ads_per_month'] as num).toInt()
-                : int.tryParse('${data['max_ads_per_month']}') ?? 0,
-            maxVideoDuration: data['max_video_duration'] is num
-                ? (data['max_video_duration'] as num).toInt()
-                : int.tryParse('${data['max_video_duration']}') ?? 0,
+            maxAdsPerMonth: features['max_ads_per_month'] is num ? (features['max_ads_per_month'] as num).toInt() : 0,
+            maxVideoDuration: features['max_video_duration'] is num ? (features['max_video_duration'] as num).toInt() : 0,
+            durationDays: data['duration_days'] is num ? (data['duration_days'] as num).toInt() : 30,
+            description: features['description']?.toString() ?? '',
+            extraDetails: features['details'] is List ? List<String>.from(features['details']) : const [],
           );
         }).toList();
       }
