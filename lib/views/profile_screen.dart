@@ -452,6 +452,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
           email,
           style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
         ),
+        if (userModel.isVerifiedOffice || userModel.isVerifiedCompany) ...[
+          const SizedBox(height: 8),
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.verified, color: Color(0xFF16865B), size: 17),
+              SizedBox(width: 5),
+              Text(
+                'موثّق من زهرة',
+                style: TextStyle(
+                  color: Color(0xFF16865B),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -558,12 +576,14 @@ class _ProfileTile extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
   final Color? color;
+  final String? subtitle;
 
   const _ProfileTile({
     required this.icon,
     required this.title,
     required this.onTap,
     this.color,
+    this.subtitle,
   });
 
   @override
@@ -597,6 +617,7 @@ class _ProfileTile extends StatelessWidget {
                 : const Color(0xFF003366),
           ),
         ),
+        subtitle: subtitle == null ? null : Text(subtitle!),
         trailing: Icon(Icons.arrow_forward_ios_rounded,
             size: 14, color: Colors.grey.shade400),
         onTap: onTap,
