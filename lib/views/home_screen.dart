@@ -110,6 +110,31 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   if (selectedFloor.isNotEmpty) {
     query = query.contains('floor', [selectedFloor]);
   }
+  final floorOverTen = filters['floor_over_10']?.toString().trim() ?? '';
+  if (selectedFloor == 'more_than_10' && floorOverTen.isNotEmpty) {
+    query = query.contains('metadata', {'floor_over_10': int.tryParse(floorOverTen) ?? -1});
+  }
+
+  final selectedUtility = filters['utility']?.toString().trim() ?? '';
+  if (selectedUtility.isNotEmpty) {
+    query = query.contains('utilities', [selectedUtility]);
+  }
+  for (final field in const ['agricultural_activity', 'soil_type', 'irrigation_system']) {
+    final value = filters[field]?.toString().trim() ?? '';
+    if (value.isNotEmpty) query = query.eq(field, value);
+  }
+  final selectedAreaUnit = filters['area_unit']?.toString().trim() ?? '';
+  if (selectedAreaUnit.isNotEmpty) {
+    query = query.contains('metadata', {'area_unit': selectedAreaUnit});
+  }
+  final selectedContactMethod = filters['contact_method']?.toString().trim() ?? '';
+  if (selectedContactMethod.isNotEmpty) {
+    query = query.eq('contact_method', selectedContactMethod);
+  }
+  final selectedStreet = filters['street']?.toString().trim() ?? '';
+  if (selectedStreet.isNotEmpty) query = query.ilike('street', '%$selectedStreet%');
+  final keyword = filters['keyword']?.toString().trim() ?? '';
+  if (keyword.isNotEmpty) query = query.ilike('title', '%$keyword%');
 
   final selectedAmenities = filters['amenities'];
   if (selectedAmenities is List) {
