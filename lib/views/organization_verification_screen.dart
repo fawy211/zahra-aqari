@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -39,7 +37,6 @@ class _OrganizationVerificationScreenState
   bool _loading = true;
   bool _submitting = false;
   bool _alreadySubmitted = false;
-  String? _error;
 
   bool get _isOffice => widget.organizationType == 'office';
   String get _typeLabel => _isOffice ? 'المكتب العقاري' : 'الشركة';
@@ -70,7 +67,7 @@ class _OrganizationVerificationScreenState
       if (userId == null) throw Exception('يجب تسجيل الدخول أولاً');
       final row = await supabase
           .from('organization_verification_requests')
-          .select('id, document_paths, status')
+          .select('id, document_paths, status, organization_name, registration_number, contact_phone, contact_email, business_field')
           .eq('user_id', userId)
           .eq('status', 'pending')
           .maybeSingle();
@@ -81,11 +78,16 @@ class _OrganizationVerificationScreenState
           setState(() {
             _requestId = row['id'].toString();
             _alreadySubmitted = hasDocuments;
+            _name.text = row['organization_name']?.toString() ?? _name.text;
+            _registration.text = row['registration_number']?.toString() ?? '';
+            _phone.text = row['contact_phone']?.toString() ?? _phone.text;
+            _email.text = row['contact_email']?.toString() ?? _email.text;
+            _field.text = row['business_field']?.toString() ?? '';
           });
         }
       }
     } catch (e) {
-      _error = 'تعذر تحميل حالة طلب التوثيق.';
+      debugPrint('تعذر تحميل حالة طلب التوثيق: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
