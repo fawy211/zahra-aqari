@@ -45,6 +45,7 @@ DECLARE
   v_existing public.subscription_purchases%ROWTYPE;
   v_current_plan_id uuid;
   v_current_expiry timestamptz;
+  v_current_started_at timestamptz;
   v_started_at timestamptz;
   v_expires_at timestamptz;
   v_purchase_id uuid;
@@ -108,8 +109,8 @@ BEGIN
     );
   END IF;
 
-  SELECT p.subscription_plan_id, p.subscription_expires_at
-    INTO v_current_plan_id, v_current_expiry
+  SELECT p.subscription_plan_id, p.subscription_expires_at, p.subscription_started_at
+    INTO v_current_plan_id, v_current_expiry, v_current_started_at
   FROM public.profiles p
   WHERE p.id = v_user_id
   FOR UPDATE;
@@ -155,7 +156,11 @@ BEGIN
   UPDATE public.profiles
   SET subscription_plan = v_plan.name,
       subscription_plan_id = v_plan.id,
-      subscription_started_at = CASE WHEN v_started_at > now() THEN now() ELSE v_started_at END,
+      subscription_started_at = CASE
+        WHEN v_current_plan_id = v_plan.id AND v_current_expiry > now()
+          THEN coalesce(v_current_started_at, now())
+        ELSE now()
+      END,
       subscription_expires_at = v_expires_at
   WHERE id = v_user_id;
 
