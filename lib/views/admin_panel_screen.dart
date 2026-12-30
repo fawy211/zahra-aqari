@@ -6,6 +6,7 @@ import 'admin/admin_management_screen.dart';
 import 'admin/wallet_topup_review_screen.dart';
 import 'admin/wallet_payment_methods_screen.dart';
 import 'admin/subscription_plans_admin_screen.dart';
+import 'admin/organization_verification_admin_screen.dart';
 
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
@@ -36,6 +37,16 @@ class AdminPanelScreen extends StatelessWidget {
             tooltip: 'إدارة بيانات الدفع',
             icon: const Icon(Icons.payment_outlined),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletPaymentMethodsScreen())),
+          ),
+          IconButton(
+            tooltip: 'توثيق المكاتب والشركات',
+            icon: const Icon(Icons.verified_user_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const OrganizationVerificationAdminScreen(),
+              ),
+            ),
           ),
           IconButton(
             tooltip: 'مراجعة البلاغات',
