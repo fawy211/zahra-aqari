@@ -102,6 +102,6 @@ $$;
 REVOKE ALL ON FUNCTION public.wallet_list_payment_methods() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.wallet_save_payment_method(uuid,text,text,text,text,text,boolean,integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.wallet_list_payment_methods() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.wallet_save_payment_method(uuid,text,text,text,text,boolean,integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wallet_save_payment_method(uuid,text,text,text,text,text,boolean,integer) TO authenticated;
 
 COMMIT;
