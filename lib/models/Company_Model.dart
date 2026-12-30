@@ -4,6 +4,7 @@ class CompanyModel {
   final String name;
   final String? businessField;
   final DateTime? createdAt;
+  final bool isVerified;
 
   const CompanyModel({
     this.id,
@@ -11,6 +12,7 @@ class CompanyModel {
     required this.name,
     this.businessField,
     this.createdAt,
+    this.isVerified = false,
   });
 
   factory CompanyModel.fromMap(Map<String, dynamic> map, {String? id}) {
@@ -24,6 +26,8 @@ class CompanyModel {
       createdAt: map['created_at'] == null
           ? null
           : DateTime.tryParse(map['created_at'].toString()),
+      isVerified: map['is_verified'] == true ||
+          map['is_verified']?.toString().toLowerCase() == 'true',
     );
   }
 }
