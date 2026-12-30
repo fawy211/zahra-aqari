@@ -352,6 +352,12 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                       setState(() {
                         _selectedMainCategory = val;
                         _selectedType = null;
+                        if (val != 'agricultural') {
+                          _selectedAgriculturalActivity = null;
+                          _selectedSoilType = null;
+                          _selectedIrrigationSystem = null;
+                          _selectedAreaUnit = null;
+                        }
                       });
                     },
                   ),
