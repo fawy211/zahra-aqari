@@ -4,6 +4,36 @@ BEGIN;
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS is_verified_company boolean NOT NULL DEFAULT false;
 
+-- Prevent ordinary profile edits from granting or removing a verification badge.
+CREATE OR REPLACE FUNCTION public.guard_organization_verification_flags()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $
+BEGIN
+  IF NEW.is_verified_office IS DISTINCT FROM OLD.is_verified_office
+     OR NEW.is_verified_company IS DISTINCT FROM OLD.is_verified_company THEN
+    IF auth.uid() IS NULL OR NOT EXISTS (
+      SELECT 1 FROM public.admins a
+      WHERE a.user_id = auth.uid()
+        AND a.role IN ('super_admin', 'moderator')
+    ) THEN
+      RAISE EXCEPTION 'شارة التوثيق لا يمكن تعديلها إلا من إدارة زهرة'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS guard_organization_verification_flags
+  ON public.profiles;
+CREATE TRIGGER guard_organization_verification_flags
+BEFORE UPDATE OF is_verified_office, is_verified_company
+ON public.profiles
+FOR EACH ROW
+EXECUTE FUNCTION public.guard_organization_verification_flags();
+
 CREATE TABLE IF NOT EXISTS public.organization_verification_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
