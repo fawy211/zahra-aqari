@@ -48,10 +48,10 @@ class _WalletScreenState extends State<WalletScreen> {
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
       title: Text(isArabic ? 'طلب شحن الرصيد' : 'Request a top-up'),
       content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: isArabic ? 'المبلغ بالجنيه المصري' : 'Amount in EGP'), validator: (v) { final n = num.tryParse(v ?? ''); return n == null || n < 10 || n > 50000 ? (isArabic ? 'المبلغ من 10 إلى 50,000 جنيه' : 'Amount must be between EGP 10 and 50,000') : null; }),
+        TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: isArabic ? 'المبلغ بالجنيه المصري' : 'Amount in EGP'), validator: (v) { final n = num.tryParse(v ?? ''); return n == null || n < 10 || n > 50000 ? (isArabic ? 'المبلغ من 10 إلى 50,000 جنيه' : 'Amount must be between EGP 10 and 50,000') : null; }),
         DropdownButtonFormField<String>(
           value: selectedMethodId,
-          decoration: const InputDecoration(labelText: isArabic ? 'وسيلة الدفع' : 'Payment method'),
+          decoration: InputDecoration(labelText: isArabic ? 'وسيلة الدفع' : 'Payment method'),
           items: availableMethods.map((m) => DropdownMenuItem<String>(value: m['id'].toString(), child: Text(m['display_name'].toString()))).toList(),
           onChanged: (v) => refresh(() => selectedMethodId = v ?? selectedMethodId),
         ),
@@ -66,7 +66,7 @@ class _WalletScreenState extends State<WalletScreen> {
             ])),
           );
         }),
-        TextField(controller: reference, decoration: const InputDecoration(labelText: isArabic ? 'مرجع التحويل (اختياري)' : 'Transfer reference (optional)')),
+        TextField(controller: reference, decoration: InputDecoration(labelText: isArabic ? 'مرجع التحويل (اختياري)' : 'Transfer reference (optional)')),
         OutlinedButton.icon(onPressed: () async { final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 82); if (picked != null) refresh(() => receipt = picked); }, icon: const Icon(Icons.attach_file), label: Text(receipt == null ? (isArabic ? 'اختيار صورة إيصال الدفع' : 'Choose payment receipt') : (isArabic ? 'تم اختيار: ' : 'Selected: ') + receipt!.name)),
       ])),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(isArabic ? 'إلغاء' : 'Cancel')), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: Text(isArabic ? 'إرسال' : 'Submit'))],
