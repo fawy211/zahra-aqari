@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/Office_Model.dart';
 import '../services/Office_Service.dart';
 import 'office_profile_view.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 
 class OfficesView extends StatefulWidget {
   const OfficesView({super.key});
@@ -77,6 +79,11 @@ class _OfficesViewState extends State<OfficesView> {
 
   @override
   Widget build(BuildContext context) {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      return const LoginRequiredView(
+        message: 'سجّل الدخول للاطلاع على دليل المكاتب العقارية وبياناتها.',
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
