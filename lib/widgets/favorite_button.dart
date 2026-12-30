@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/favorite_service.dart';
+import 'login_required_view.dart';
 
 class FavoriteButton extends StatefulWidget {
   final String propertyId;
@@ -38,17 +39,23 @@ class _FavoriteButtonState extends State<FavoriteButton> {
     } catch (error) {
       if (!mounted) return;
       final isSignedOut = _favoriteService.isSignedOut;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isSignedOut
-                ? 'سجّل الدخول أولاً لاستخدام المفضلة.'
-                : 'تعذر تحديث المفضلة. حاول مرة أخرى.',
+      if (isSignedOut) {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const LoginRequiredView(
+              message: 'سجّل الدخول أولاً حتى تتمكن من حفظ العقار في المفضلة.',
+            ),
           ),
-          backgroundColor: Colors.orange,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تعذر تحديث المفضلة. حاول مرة أخرى.'),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUpdating = false);
     }
