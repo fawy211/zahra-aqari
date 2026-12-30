@@ -24,6 +24,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
   String? _selectedFinishing;
   String? _advertiserType;
   String? _isNegotiable;
+  String? _selectedRooms;
+  String? _selectedFloor;
   final TextEditingController _cityController = TextEditingController();
 
   final TextEditingController _minPriceController = TextEditingController();
@@ -48,6 +50,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     _selectedFinishing = _normalizeFinishing(widget.initialFilters['finishing']);
     _advertiserType = _normalizeAdvertiser(widget.initialFilters['advertiser_type']);
     _isNegotiable = _normalizeYesNo(widget.initialFilters['is_negotiable']);
+    _selectedRooms = widget.initialFilters['rooms']?.toString();
+    _selectedFloor = widget.initialFilters['floor']?.toString();
 
     _cityController.text = widget.initialFilters['city']?.toString() ?? '';
     _minPriceController.text =
@@ -78,6 +82,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       _selectedFinishing = null;
       _advertiserType = null;
       _isNegotiable = null;
+      _selectedRooms = null;
+      _selectedFloor = null;
       _cityController.clear();
       _minPriceController.clear();
       _maxPriceController.clear();
@@ -124,6 +130,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       'city': _cityController.text.trim(),
       'advertiser_type': _advertiserType,
       'is_negotiable': _isNegotiable,
+      'rooms': _selectedRooms,
+      'floor': _selectedFloor,
       'min_price': minPrice?.toString(),
       'max_price': maxPrice?.toString(),
       'min_area': minArea?.toString(),
@@ -314,6 +322,52 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                     controller: _cityController,
                     textInputAction: TextInputAction.search,
                     decoration: _inputDec("المدينة (اختياري)"),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Number of rooms
+                  DropdownButtonFormField<String>(
+                    value: _selectedRooms,
+                    decoration: _inputDec("عدد الغرف"),
+                    items: const [
+                      DropdownMenuItem(value: '1', child: Text('غرفة واحدة')),
+                      DropdownMenuItem(value: '2', child: Text('غرفتان')),
+                      DropdownMenuItem(value: '3', child: Text('3 غرف')),
+                      DropdownMenuItem(value: '4', child: Text('4 غرف')),
+                      DropdownMenuItem(value: '5', child: Text('5 غرف')),
+                      DropdownMenuItem(value: '6', child: Text('6 غرف')),
+                      DropdownMenuItem(value: '7', child: Text('7 غرف')),
+                      DropdownMenuItem(value: '8', child: Text('8 غرف')),
+                      DropdownMenuItem(value: '9', child: Text('9 غرف')),
+                      DropdownMenuItem(value: '10', child: Text('10 غرف')),
+                      DropdownMenuItem(value: '+10', child: Text('أكثر من 10')),
+                    ],
+                    onChanged: (value) => setState(() => _selectedRooms = value),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Floor
+                  DropdownButtonFormField<String>(
+                    value: _selectedFloor,
+                    decoration: _inputDec("الطابق"),
+                    items: const [
+                      DropdownMenuItem(value: 'ground', child: Text('الأرضي')),
+                      DropdownMenuItem(value: 'basement', child: Text('البدروم')),
+                      DropdownMenuItem(value: 'mezzanine', child: Text('الميزانين')),
+                      DropdownMenuItem(value: '1', child: Text('الأول')),
+                      DropdownMenuItem(value: '2', child: Text('الثاني')),
+                      DropdownMenuItem(value: '3', child: Text('الثالث')),
+                      DropdownMenuItem(value: '4', child: Text('الرابع')),
+                      DropdownMenuItem(value: '5', child: Text('الخامس')),
+                      DropdownMenuItem(value: '6', child: Text('السادس')),
+                      DropdownMenuItem(value: '7', child: Text('السابع')),
+                      DropdownMenuItem(value: '8', child: Text('الثامن')),
+                      DropdownMenuItem(value: '9', child: Text('التاسع')),
+                      DropdownMenuItem(value: '10', child: Text('العاشر')),
+                      DropdownMenuItem(value: 'more_than_10', child: Text('أكثر من 10')),
+                      DropdownMenuItem(value: 'roof', child: Text('الروف / الأخير')),
+                    ],
+                    onChanged: (value) => setState(() => _selectedFloor = value),
                   ),
                   const SizedBox(height: 12),
 
