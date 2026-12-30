@@ -9,12 +9,15 @@ class SubscriptionService {
   // والحدود بين شاشة الاشتراك والخدمات الأخرى.
   List<SubscriptionPlan> get availablePlans => SubscriptionPlan.availablePlans;
 
-  /// جلب الخطط من قاعدة بيانات Supabase (مع العودة للقائمة المحلية عند حدوث خطأ)
+  /// جلب الباقات الفعالة من قاعدة البيانات فقط حتى لا تظهر أسعار أو باقات قديمة.
   Future<List<SubscriptionPlan>> fetchPlans() async {
     try {
       final response = await _supabase.from('subscription_plans').select().eq('is_active', true).order('price');
 
-      if ((response as List).isNotEmpty) {
+      if ((response as List).isEmpty) {
+        return <SubscriptionPlan>[];
+      }
+      {
         return (response as List).map((data) {
           final features = Map<String, dynamic>.from(data['features'] as Map? ?? {});
           return SubscriptionPlan(
@@ -33,8 +36,26 @@ class SubscriptionService {
       }
     } catch (e) {
       debugPrint("خطأ في جلب خطط الاشتراكات من الخادم: $e");
+      rethrow;
     }
-    return availablePlans; // العودة للقائمة المحلية في حال الخطأ أو عدم وجود اتصال
+  }
+
+
+  /// شراء/تفعيل الباقة عبر RPC؛ السعر والمدة يؤخذان من قاعدة البيانات حصراً.
+  Future<Map<String, dynamic>> purchasePlan(SubscriptionPlan plan) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) {
+      throw StateError('يرجى تسجيل الدخول أولاً');
+    }
+    final key = 'sub_${user.id}_${DateTime.now().microsecondsSinceEpoch}';
+    final response = await _supabase.rpc(
+      'wallet_purchase_subscription',
+      params: {
+        'p_plan_id': plan.id,
+        'p_idempotency_key': key,
+      },
+    );
+    return Map<String, dynamic>.from(response as Map);
   }
 
   SubscriptionPlan getPlanByName(String planName) {
