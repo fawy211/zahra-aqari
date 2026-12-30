@@ -581,6 +581,39 @@ class _DetailsScreenState extends State<DetailsScreen> {
                           height: 1.3,
                         ),
                       ),
+                      const SizedBox(height: 6),
+                      FutureBuilder<Map<String, dynamic>?>(
+                        future: _currentProperty.ownerId.isEmpty
+                            ? Future.value(null)
+                            : supabase
+                                .from('profiles_public')
+                                .select('is_verified_office, is_verified_company')
+                                .eq('id', _currentProperty.ownerId)
+                                .maybeSingle(),
+                        builder: (context, snapshot) {
+                          final profile = snapshot.data;
+                          final verified = profile?['is_verified_office'] == true ||
+                              profile?['is_verified_company'] == true;
+                          if (!verified) return const SizedBox.shrink();
+                          return const Padding(
+                            padding: EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              children: [
+                                Icon(Icons.verified, color: Color(0xFF16865B), size: 17),
+                                SizedBox(width: 5),
+                                Text(
+                                  'معلن موثّق من زهرة',
+                                  style: TextStyle(
+                                    color: Color(0xFF16865B),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                       const SizedBox(height: 10),
                       Text(
                         '$formattedPrice ج.م',
