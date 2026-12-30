@@ -18,6 +18,20 @@ class PropertyFilterBottomSheet extends StatefulWidget {
 }
 
 class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
+  bool get _isAgriculturalLandFilter {
+    final type = (_selectedType ?? '')
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا');
+    return _selectedMainCategory == 'agricultural' &&
+        (type.contains('ارض زراعية') || type.contains('اراض زراعية'));
+  }
+
+  bool _selectedTypeSupportsField(String fieldLabel) {
+    if (_selectedType == null) return false;
+    final fields = AppConfig.categories[_selectedType]?['fields'];
+    return fields is List && fields.contains(fieldLabel);
+  }
   String? _selectedGov;
   String? _selectedMainCategory;
   String? _selectedType;
@@ -380,7 +394,19 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                         .toList(),
                     onChanged: _selectedMainCategory == null
                         ? null
-                        : (val) => setState(() => _selectedType = val),
+                        : (val) => setState(() {
+                            _selectedType = val;
+                            if (!_isAgriculturalLandFilter) {
+                              _selectedAgriculturalActivity = null;
+                            }
+                            if (!_selectedTypeSupportsField('نوع التربة')) {
+                              _selectedSoilType = null;
+                            }
+                            if (!_selectedTypeSupportsField('نظام الرى') &&
+                                !_selectedTypeSupportsField('نظام الري')) {
+                              _selectedIrrigationSystem = null;
+                            }
+                          }),
                   ),
                   const SizedBox(height: 12),
 
@@ -541,7 +567,7 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ),
                   const SizedBox(height: 12),
 
-                  if (_selectedMainCategory == 'agricultural') ...[
+                  if (_isAgriculturalLandFilter) ...[
                     DropdownButtonFormField<String>(
                       value: _selectedAgriculturalActivity,
                       decoration: _inputDec("النشاط الزراعي"),
@@ -552,7 +578,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                       onChanged: (value) => setState(() => _selectedAgriculturalActivity = value),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    if (_selectedTypeSupportsField('نوع التربة'))
+                      DropdownButtonFormField<String>(
                       value: _selectedSoilType,
                       decoration: _inputDec("نوع التربة"),
                       items: const [
@@ -564,7 +591,9 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                       onChanged: (value) => setState(() => _selectedSoilType = value),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    if (_selectedTypeSupportsField('نظام الرى') ||
+                        _selectedTypeSupportsField('نظام الري'))
+                      DropdownButtonFormField<String>(
                       value: _selectedIrrigationSystem,
                       decoration: _inputDec("نظام الري"),
                       items: const [
