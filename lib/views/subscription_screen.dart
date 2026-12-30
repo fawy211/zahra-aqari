@@ -29,11 +29,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final videoMinutes = (plan.maxVideoDuration / 60).floor();
     return [
       adsLimit <= 0
-          ? "عدد الإعلانات غير محدود"
-          : "إضافة حتى $adsLimit إعلانات شهرياً",
+          ? _text('عدد الإعلانات غير محدود', 'Unlimited ads')
+          : _text('إضافة حتى $adsLimit إعلانات شهرياً', 'Up to $adsLimit ads per month'),
       videoMinutes <= 0
-          ? "لا يتوفر رفع فيديو لهذه الباقة"
-          : "فيديو لكل إعلان بمدة تصل إلى $videoMinutes دقيقة",
+          ? _text('لا يتوفر رفع فيديو لهذه الباقة', 'Video uploads are not included in this plan')
+          : _text('فيديو لكل إعلان بمدة تصل إلى $videoMinutes دقيقة', 'One video per ad, up to $videoMinutes minutes'),
       if (plan.description.isNotEmpty) plan.description,
       ...plan.extraDetails,
     ];
@@ -43,7 +43,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final user = _supabase.auth.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("يرجى تسجيل الدخول أولاً للاشتراك")),
+        SnackBar(content: Text(_text('يرجى تسجيل الدخول أولاً للاشتراك', 'Please sign in before subscribing'))),
       );
       return;
     }
@@ -54,7 +54,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text("تأكيد الاشتراك"),
+        title: Text(_text('تأكيد الاشتراك', 'Confirm subscription')), 
         content: Text(
           "هل تريد الاشتراك في ${plan.name} بقيمة $priceText لمدة ${plan.durationDays} يوم؟\n"
           "سيتم خصم المبلغ من رصيد محفظتك داخل زهرة فقط. إذا كانت هذه باقة مختلفة فستبدأ فوراً، أما تجديد نفس الباقة السارية فيُضاف إلى تاريخ انتهائها.",
@@ -62,11 +62,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text("إلغاء"),
+            child: Text(_text('إلغاء', 'Cancel')), 
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text("تأكيد الاشتراك"),
+            child: Text(_text('تأكيد الاشتراك', 'Confirm subscription')), 
           ),
         ],
       ),
@@ -101,7 +101,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر إتمام الاشتراك: $e')),
+        SnackBar(content: Text(_text('تعذر إتمام الاشتراك: $e', 'Could not complete subscription: $e'))),
       );
     }
   }
@@ -137,13 +137,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           }
           if (snapshot.hasError) {
             return const Center(
-              child: Text('تعذر تحميل الباقات حالياً. حاول مرة أخرى لاحقاً.'),
+              child: Text(_text('تعذر تحميل الباقات حالياً. حاول مرة أخرى لاحقاً.', 'Could not load plans. Please try again later.')), 
             );
           }
 
           final plans = snapshot.data ?? const <SubscriptionPlan>[];
           if (plans.isEmpty) {
-            return const Center(child: Text('لا توجد باقات متاحة حالياً'));
+            return Center(child: Text(_text('لا توجد باقات متاحة حالياً', 'No subscription plans are currently available')));
           }
 
           return ListView.builder(
