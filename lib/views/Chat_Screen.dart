@@ -51,7 +51,7 @@ class _ChatScreenState extends State<ChatScreen> {
           title: Text(_isEnglish ? 'Chat' : 'المحادثة'),
           backgroundColor: const Color(0xFF003366),
         ),
-        body: const Center(
+        body: Center(
           child: Text(_isEnglish ? 'Please sign in to view this chat and send messages.' : 'يرجى تسجيل الدخول لعرض المحادثة وإرسال الرسائل'),
         ),
       );
@@ -240,7 +240,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _sendMessage(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: _isEnglish ? 'Write your message...' : 'اكتب رسالتك هنا...',
                     hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
                     border: InputBorder.none,
