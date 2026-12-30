@@ -173,7 +173,7 @@ class CompanyProfileView extends StatelessWidget {
                     const SizedBox(width: 6),
                     FutureBuilder<Map<String, dynamic>?>(
                       future: Supabase.instance.client
-                          .from('profiles_public')
+                          .from('organization_badges_public')
                           .select('is_verified_company')
                           .eq('id', ownerId)
                           .maybeSingle(),
