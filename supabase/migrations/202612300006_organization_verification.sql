@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.guard_organization_verification_flags()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF NEW.is_verified_office IS DISTINCT FROM OLD.is_verified_office
      OR NEW.is_verified_company IS DISTINCT FROM OLD.is_verified_company THEN
@@ -24,7 +24,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS guard_organization_verification_flags
   ON public.profiles;
