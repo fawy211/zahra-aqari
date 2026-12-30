@@ -586,7 +586,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         future: _currentProperty.ownerId.isEmpty
                             ? Future.value(null)
                             : supabase
-                                .from('profiles_public')
+                                .from('organization_badges_public')
                                 .select('is_verified_office, is_verified_company')
                                 .eq('id', _currentProperty.ownerId)
                                 .maybeSingle(),
