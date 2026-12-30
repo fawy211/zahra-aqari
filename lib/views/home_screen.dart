@@ -101,6 +101,16 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
     query = query.eq('type', selectedType);
   }
 
+  final selectedRooms = filters['rooms']?.toString().trim() ?? '';
+  if (selectedRooms.isNotEmpty) {
+    query = query.eq('rooms', selectedRooms);
+  }
+
+  final selectedFloor = filters['floor']?.toString().trim() ?? '';
+  if (selectedFloor.isNotEmpty) {
+    query = query.contains('floor', [selectedFloor]);
+  }
+
   // Database rows may use legacy English finishing values.
   final selectedFinishing = filters['finishing']?.toString().trim() ?? '';
   if (selectedFinishing.isNotEmpty) {
