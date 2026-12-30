@@ -15,6 +15,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Map<String, dynamic>? wallet;
   List<Map<String, dynamic>> transactions = [];
   List<Map<String, dynamic>> requests = [];
+  List<Map<String, dynamic>> paymentMethods = [];
 
   @override
   void initState() { super.initState(); load(); }
@@ -26,22 +27,44 @@ class _WalletScreenState extends State<WalletScreen> {
       final w = await db.from('wallets').select().eq('user_id', id).maybeSingle();
       final t = await db.from('wallet_transactions').select().eq('user_id', id).order('created_at', ascending: false).limit(50);
       final r = await db.from('wallet_topup_requests').select().eq('user_id', id).order('created_at', ascending: false).limit(30);
-      if (mounted) setState(() { wallet = w; transactions = List<Map<String,dynamic>>.from(t); requests = List<Map<String,dynamic>>.from(r); });
+      final pm = await db.rpc('wallet_list_payment_methods');
+      if (mounted) setState(() { wallet = w; transactions = List<Map<String,dynamic>>.from(t); requests = List<Map<String,dynamic>>.from(r); paymentMethods = List<Map<String,dynamic>>.from(pm as List); });
     } catch (e) { if (mounted) setState(() => error = e.toString()); }
     finally { if (mounted) setState(() => loading = false); }
   }
 
   Future<void> requestTopup() async {
+    final availableMethods = paymentMethods.where((m) => m['enabled'] == true).toList();
+    if (availableMethods.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا توجد وسيلة دفع متاحة حالياً. يرجى المحاولة لاحقاً.')));
+      return;
+    }
     final amount = TextEditingController();
     final reference = TextEditingController();
     XFile? receipt;
-    String method = 'bank_transfer';
+    String method = availableMethods.first['method'].toString();
     final key = GlobalKey<FormState>();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
       title: const Text('طلب شحن الرصيد'),
       content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ بالجنيه المصري'), validator: (v) { final n = num.tryParse(v ?? ''); return n == null || n < 10 || n > 50000 ? 'المبلغ من 10 إلى 50,000 جنيه' : null; }),
-        DropdownButtonFormField<String>(value: method, decoration: const InputDecoration(labelText: 'وسيلة الدفع'), items: const [DropdownMenuItem(value: 'bank_transfer', child: Text('تحويل بنكي')), DropdownMenuItem(value: 'mobile_wallet', child: Text('محفظة إلكترونية'))], onChanged: (v) => refresh(() => method = v ?? 'bank_transfer')),
+        DropdownButtonFormField<String>(
+          value: method,
+          decoration: const InputDecoration(labelText: 'وسيلة الدفع'),
+          items: availableMethods.map((m) => DropdownMenuItem<String>(value: m['method'].toString(), child: Text(m['display_name'].toString()))).toList(),
+          onChanged: (v) => refresh(() => method = v ?? method),
+        ),
+        Builder(builder: (_) {
+          final selected = availableMethods.firstWhere((m) => m['method'] == method);
+          return Card(
+            child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(selected['display_name'].toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
+              if ((selected['account_name'] ?? '').toString().isNotEmpty) Text('اسم صاحب الحساب: ${selected['account_name']}'),
+              SelectableText(selected['account_number'].toString()),
+              if ((selected['instructions'] ?? '').toString().isNotEmpty) Text(selected['instructions'].toString()),
+            ])),
+          );
+        }),
         TextField(controller: reference, decoration: const InputDecoration(labelText: 'مرجع التحويل (اختياري)')),
         OutlinedButton.icon(onPressed: () async { final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 82); if (picked != null) refresh(() => receipt = picked); }, icon: const Icon(Icons.attach_file), label: Text(receipt == null ? 'اختيار صورة إيصال الدفع' : 'تم اختيار: ' + receipt!.name)),
       ])),
