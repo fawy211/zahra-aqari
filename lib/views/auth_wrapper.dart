@@ -94,6 +94,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
     // جميع الحسابات المسجلة، بما فيها المشرف، تبدأ من الصفحة الرئيسية.
     // لوحة الإدارة تظل متاحة للمشرف من صفحة «حسابي».
-    return _isAuthenticated ? const HomeScreen() : const LoginScreen();
+    // Public browsing is available to everyone; individual actions enforce auth.
+    return const HomeScreen();
   }
 }
