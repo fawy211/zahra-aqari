@@ -15,7 +15,7 @@ class FavoritesView extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final theme = Theme.of(context);
     if (Supabase.instance.client.auth.currentUser == null) {
-      return const LoginRequiredView(
+      return LoginRequiredView(
         message: isArabic
             ? 'سجّل الدخول لحفظ العقارات ومشاهدة قائمتك المفضلة.'
             : 'Sign in to save properties and view your favorites.',
@@ -36,7 +36,7 @@ class FavoritesView extends StatelessWidget {
         stream: _service.getFavorites(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: theme.colorScheme.primary),
             );
           }
@@ -203,7 +203,7 @@ class FavoritesView extends StatelessWidget {
                       } catch (error) {
                         if (!context.mounted) return false;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
                               isArabic
                                   ? 'تعذر إزالة العقار من المفضلة. حاول مرة أخرى.'
