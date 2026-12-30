@@ -218,6 +218,7 @@ class PaymentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
     // تنسيق التاريخ والعملة
     final String formattedDate =
         DateFormat('yyyy/MM/dd - hh:mm a').format(date);
@@ -266,7 +267,7 @@ class PaymentCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _isEnglish ? 'Promotion duration: $days days' : 'مدة التمييز: $days يوم',
+                    isEnglish ? 'Promotion duration: $days days' : 'مدة التمييز: $days يوم',
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
