@@ -270,7 +270,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                         ),
                         onPressed: () => _handleSubscription(context, plan),
-                        child: const Text(
+                        child: Text(
                           isFree ? 'تفعيل الباقة المجانية' : 'اشترك الآن',
                           style: TextStyle(
                               fontSize: 15, fontWeight: FontWeight.bold),
