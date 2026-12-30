@@ -104,10 +104,16 @@ class _HeaderWidgetState extends State<HeaderWidget> {
                 width: 1,
               ),
             ),
-            child: const Icon(
-              Icons.home_work_rounded,
-              color: Colors.white,
-              size: 24,
+            child: Image.asset(
+              'app_icon.png',
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.home_work_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
             ),
           ),
           const SizedBox(width: 14),
