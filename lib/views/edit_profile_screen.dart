@@ -235,6 +235,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             widget.userData['company_name'].toString().trim().isNotEmpty) ||
         (widget.userData['companyName'] != null &&
             widget.userData['companyName'].toString().trim().isNotEmpty);
+    final String accountTypeLabel = profileTypes.contains('company')
+        ? 'شركة عقارية'
+        : profileTypes.contains('office')
+            ? 'مكتب عقاري'
+            : 'مستخدم فرد';
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
@@ -267,6 +272,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 _currentAvatarUrl!.isNotEmpty
                             ? NetworkImage(_currentAvatarUrl!) as ImageProvider
                             : null),
+                    onBackgroundImageError: (_, __) {
+                      if (mounted && _currentAvatarUrl != null) {
+                        setState(() => _currentAvatarUrl = null);
+                      }
+                    },
                     child: (_selectedImageFile == null &&
                             (_currentAvatarUrl == null ||
                                 _currentAvatarUrl!.isEmpty))
@@ -310,12 +320,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ? 'لا يمكن ترك الاسم فارغاً'
                   : null,
             ),
+            const SizedBox(height: 16),
+            InputDecorator(
+              decoration: InputDecoration(
+                labelText: 'نوع الحساب',
+                prefixIcon: const Icon(Icons.badge_outlined,
+                    color: Color(0xFF003366)),
+                filled: true,
+                fillColor: Colors.grey.shade100,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade200),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade200),
+                ),
+              ),
+              child: Text(accountTypeLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
             if (isCompany) ...[
               const SizedBox(height: 16),
               _buildTextField(
                 controller: _companyNameController,
-                label: "اسم الشركة / المكتب العقاري",
+                label: profileTypes.contains('office')
+                    ? "اسم المكتب العقاري"
+                    : "اسم الشركة العقارية",
                 icon: Icons.business_outlined,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'يرجى إدخال اسم المكتب أو الشركة'
+                    : null,
               ),
             ],
             const SizedBox(height: 16),
@@ -324,6 +359,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               label: "رقم الهاتف",
               icon: Icons.phone_outlined,
               type: TextInputType.phone,
+              validator: (v) {
+                final phone = (v ?? '').trim();
+                if (phone.isNotEmpty && phone.replaceAll(RegExp(r'[^0-9+]'), '').length < 8) {
+                  return 'يرجى إدخال رقم هاتف صحيح';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 32),
             SizedBox(
