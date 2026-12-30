@@ -11,6 +11,7 @@ import 'package:aqari_app/views/workspace_invitations_screen.dart';
 import 'package:aqari_app/views/offices_view.dart';
 import 'package:aqari_app/views/favorites_view.dart';
 import 'package:aqari_app/views/payment_history_screen.dart';
+import 'package:aqari_app/views/wallet_screen.dart';
 import 'package:aqari_app/views/login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -440,7 +441,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildWalletCard(num balance, String currency, {required bool unavailable}) {
-    return Card(
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
+      child: Card(
       elevation: 0,
       color: const Color(0xFF003366),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -481,7 +485,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
