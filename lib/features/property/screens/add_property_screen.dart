@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:aqari_app/widgets/login_required_view.dart';
 
 class AddPropertyScreen extends ConsumerStatefulWidget {
   final String? companyId;
@@ -478,6 +479,11 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Supabase.instance.client.auth.currentUser == null) {
+      return const LoginRequiredView(
+        message: 'سجّل الدخول أولاً حتى تتمكن من إضافة إعلان عقاري.',
+      );
+    }
     final availableSubTypes = _selectedMainCategory != null
         ? AppConfig.categorySubTypes[_selectedMainCategory] ?? []
         : [];
