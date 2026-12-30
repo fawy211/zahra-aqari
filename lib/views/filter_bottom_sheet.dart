@@ -145,8 +145,12 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       'max_area': maxArea?.toString(),
     };
     final filters = Map<String, dynamic>.fromEntries(
-      candidates.entries.where((entry) =>
-          entry.value != null && entry.value.toString().trim().isNotEmpty),
+      candidates.entries.where((entry) {
+        final value = entry.value;
+        if (value == null) return false;
+        if (value is List) return value.isNotEmpty;
+        return value.toString().trim().isNotEmpty;
+      }),
     );
     widget.onApplyFilters(filters);
     Navigator.pop(context);
