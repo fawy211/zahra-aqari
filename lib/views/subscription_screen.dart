@@ -40,80 +40,70 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   Future<void> _handleSubscription(BuildContext context, SubscriptionPlan plan) async {
-    // لا نفعّل باقة مدفوعة من العميل قبل ربط بوابة دفع والتحقق server-side.
-    if (plan.price > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-              "تفعيل الباقات المدفوعة غير متاح حالياً حتى اكتمال ربط الدفع الآمن."),
-          backgroundColor: Colors.orange.shade800,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-
     final user = _supabase.auth.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("يرجى تسجيل الدخول أولاً للاشتراك في الباقة"),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-        ),
+        const SnackBar(content: Text("يرجى تسجيل الدخول أولاً للاشتراك")),
       );
       return;
     }
 
-    final currencyFormat =
-        NumberFormat.currency(locale: 'ar_EG', symbol: 'ج.م');
-    final String priceText =
-        plan.price == 0 ? "مجاناً" : currencyFormat.format(plan.price);
-
-    showDialog(
+    final currencyFormat = NumberFormat.currency(locale: 'ar_EG', symbol: 'ج.م');
+    final priceText = plan.price == 0 ? "مجاناً" : currencyFormat.format(plan.price);
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          "تأكيد الاشتراك",
-          style:
-              TextStyle(color: Color(0xFF003366), fontWeight: FontWeight.bold),
+        title: const Text("تأكيد الاشتراك"),
+        content: Text(
+          "هل تريد الاشتراك في ${plan.name} بقيمة $priceText لمدة ${plan.durationDays} يوم؟\\n"
+          "سيتم خصم المبلغ من رصيد محفظتك داخل زهرة فقط. إذا كانت هذه باقة مختلفة فستبدأ فوراً، أما تجديد نفس الباقة السارية فيُضاف إلى تاريخ انتهائها.",
         ),
-        content: Text("هل تود الاشتراك في ${plan.name} بقيمة $priceText؟"),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text("إلغاء", style: TextStyle(color: Colors.grey)),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text("إلغاء"),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF003366),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () {
-              Navigator.pop(dialogContext);
-
-              // الخطة المجانية لا تُعد عملية دفع ولا تحتاج إلى سجل payments.
-              // لا نغيّر اشتراك الحساب من العميل؛ الخطة الافتراضية المجانية متاحة تلقائياً.
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      "الخطة المجانية متاحة تلقائياً ولا تحتاج إلى دفع. لم يتم إنشاء عملية مالية أو تغيير بيانات الاشتراك.",
-                    ),
-                    backgroundColor: Color(0xFF003366),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
-            },
-            child: const Text("تأكيد"),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text("تأكيد الاشتراك"),
           ),
         ],
       ),
     );
+    if (confirmed != true || !mounted) return;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    try {
+      final result = await _subService.purchasePlan(plan);
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      final expires = DateTime.tryParse(result['expires_at']?.toString() ?? '');
+      final expiryText = expires == null
+          ? ''
+          : DateFormat('yyyy/MM/dd', 'ar').format(expires.toLocal());
+      final balance = result['balance'] ?? 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تم تفعيل باقة ${result['plan_name'] ?? plan.name}. '
+            'تاريخ الانتهاء: $expiryText. الرصيد المتبقي: $balance ج.م',
+          ),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+      setState(() {});
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إتمام الاشتراك: $e')),
+      );
+    }
   }
 
   @override
@@ -151,7 +141,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             );
           }
 
-          final plans = snapshot.data ?? _subService.availablePlans;
+          final plans = snapshot.data ?? const <SubscriptionPlan>[];
           if (plans.isEmpty) {
             return const Center(child: Text('لا توجد باقات متاحة حالياً'));
           }
@@ -265,7 +255,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ],
                         ),
                       )),
-                  if (!isFree) ...[
+                  if (true) ...[
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
@@ -281,22 +271,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         ),
                         onPressed: () => _handleSubscription(context, plan),
                         child: const Text(
-                          'اشترك الآن',
+                          isFree ? 'تفعيل الباقة المجانية' : 'اشترك الآن',
                           style: TextStyle(
                               fontSize: 15, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                  ] else ...[
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "متاحة لك تلقائياً",
-                        style: TextStyle(
-                          color: Colors.green.shade700,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
                         ),
                       ),
                     ),
