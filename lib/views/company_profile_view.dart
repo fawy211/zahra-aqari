@@ -156,15 +156,38 @@ class CompanyProfileView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  companyName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF003366),
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        companyName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF003366),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    FutureBuilder<Map<String, dynamic>?>(
+                      future: Supabase.instance.client
+                          .from('profiles_public')
+                          .select('is_verified_company')
+                          .eq('id', ownerId)
+                          .maybeSingle(),
+                      builder: (context, snapshot) {
+                        if (snapshot.data?['is_verified_company'] != true) {
+                          return const SizedBox.shrink();
+                        }
+                        return const Tooltip(
+                          message: 'شركة موثقة من زهرة',
+                          child: Icon(Icons.verified, color: Color(0xFF16865B), size: 20),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
