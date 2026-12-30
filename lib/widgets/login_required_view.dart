@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:aqari_app/views/home_screen.dart';
 import 'package:aqari_app/views/login_screen.dart';
 
 /// Public browsing stays available; this screen is shown only for account-only actions.
@@ -13,7 +12,7 @@ class LoginRequiredView extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
-      builder: (context, snapshot) {
+      builder: (context, _) {
         final signedIn = Supabase.instance.client.auth.currentUser != null;
         return Scaffold(
           appBar: AppBar(
@@ -41,10 +40,7 @@ class LoginRequiredView extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: signedIn
-                          ? () => Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(builder: (_) => const HomeScreen()),
-                                (route) => false,
-                              )
+                          ? () => Navigator.of(context).popUntil((route) => route.isFirst)
                           : () => Navigator.of(context).push(
                                 MaterialPageRoute(builder: (_) => const LoginScreen()),
                               ),
