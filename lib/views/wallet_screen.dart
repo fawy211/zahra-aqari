@@ -42,20 +42,20 @@ class _WalletScreenState extends State<WalletScreen> {
     final amount = TextEditingController();
     final reference = TextEditingController();
     XFile? receipt;
-    String method = availableMethods.first['method'].toString();
+    String selectedMethodId = availableMethods.first['id'].toString();
     final key = GlobalKey<FormState>();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
       title: const Text('طلب شحن الرصيد'),
       content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ بالجنيه المصري'), validator: (v) { final n = num.tryParse(v ?? ''); return n == null || n < 10 || n > 50000 ? 'المبلغ من 10 إلى 50,000 جنيه' : null; }),
         DropdownButtonFormField<String>(
-          value: method,
+          value: selectedMethodId,
           decoration: const InputDecoration(labelText: 'وسيلة الدفع'),
-          items: availableMethods.map((m) => DropdownMenuItem<String>(value: m['method'].toString(), child: Text(m['display_name'].toString()))).toList(),
-          onChanged: (v) => refresh(() => method = v ?? method),
+          items: availableMethods.map((m) => DropdownMenuItem<String>(value: m['id'].toString(), child: Text(m['display_name'].toString()))).toList(),
+          onChanged: (v) => refresh(() => selectedMethodId = v ?? selectedMethodId),
         ),
         Builder(builder: (_) {
-          final selected = availableMethods.firstWhere((m) => m['method'] == method);
+          final selected = availableMethods.firstWhere((m) => m['id'].toString() == selectedMethodId);
           return Card(
             child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(selected['display_name'].toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -72,7 +72,7 @@ class _WalletScreenState extends State<WalletScreen> {
     )));
     if (ok == true) {
       try {
-        final requestId = await db.rpc('wallet_create_topup_request', params: {'p_amount': num.parse(amount.text), 'p_payment_method': method, 'p_sender_reference': reference.text.trim().isEmpty ? null : reference.text.trim(), 'p_receipt_path': null});
+        final requestId = await db.rpc('wallet_create_topup_request', params: {'p_amount': num.parse(amount.text), 'p_payment_method': availableMethods.firstWhere((m) => m['id'].toString() == selectedMethodId)['method'], 'p_sender_reference': reference.text.trim().isEmpty ? null : reference.text.trim(), 'p_receipt_path': null});
         if (receipt != null) {
           final uid = db.auth.currentUser!.id;
           final ext = receipt!.name.contains('.') ? receipt!.name.split('.').last.toLowerCase() : 'jpg';
