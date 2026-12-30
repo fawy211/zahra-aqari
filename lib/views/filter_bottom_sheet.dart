@@ -567,43 +567,47 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ),
                   const SizedBox(height: 12),
 
-                  if (_isAgriculturalLandFilter) ...[
-                    DropdownButtonFormField<String>(
-                      value: _selectedAgriculturalActivity,
-                      decoration: _inputDec("النشاط الزراعي"),
-                      items: const [
-                        DropdownMenuItem(value: 'مزروعة', child: Text('مزروعة')),
-                        DropdownMenuItem(value: 'غير مزروعة', child: Text('غير مزروعة')),
-                      ],
-                      onChanged: (value) => setState(() => _selectedAgriculturalActivity = value),
-                    ),
-                    const SizedBox(height: 12),
-                    if (_selectedTypeSupportsField('نوع التربة'))
+                  if (_selectedMainCategory == 'agricultural') ...[
+                    if (_isAgriculturalLandFilter) ...[
                       DropdownButtonFormField<String>(
-                      value: _selectedSoilType,
-                      decoration: _inputDec("نوع التربة"),
-                      items: const [
-                        DropdownMenuItem(value: 'طينية', child: Text('طينية')),
-                        DropdownMenuItem(value: 'رملية', child: Text('رملية')),
-                        DropdownMenuItem(value: 'جيرية', child: Text('جيرية')),
-                        DropdownMenuItem(value: 'اخرى', child: Text('أخرى')),
-                      ],
-                      onChanged: (value) => setState(() => _selectedSoilType = value),
-                    ),
-                    const SizedBox(height: 12),
+                        value: _selectedAgriculturalActivity,
+                        decoration: _inputDec("النشاط الزراعي"),
+                        items: const [
+                          DropdownMenuItem(value: 'مزروعة', child: Text('مزروعة')),
+                          DropdownMenuItem(value: 'غير مزروعة', child: Text('غير مزروعة')),
+                        ],
+                        onChanged: (value) => setState(() => _selectedAgriculturalActivity = value),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_selectedTypeSupportsField('نوع التربة')) ...[
+                      DropdownButtonFormField<String>(
+                        value: _selectedSoilType,
+                        decoration: _inputDec("نوع التربة"),
+                        items: const [
+                          DropdownMenuItem(value: 'طينية', child: Text('طينية')),
+                          DropdownMenuItem(value: 'رملية', child: Text('رملية')),
+                          DropdownMenuItem(value: 'جيرية', child: Text('جيرية')),
+                          DropdownMenuItem(value: 'اخرى', child: Text('أخرى')),
+                        ],
+                        onChanged: (value) => setState(() => _selectedSoilType = value),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     if (_selectedTypeSupportsField('نظام الرى') ||
-                        _selectedTypeSupportsField('نظام الري'))
+                        _selectedTypeSupportsField('نظام الري')) ...[
                       DropdownButtonFormField<String>(
-                      value: _selectedIrrigationSystem,
-                      decoration: _inputDec("نظام الري"),
-                      items: const [
-                        DropdownMenuItem(value: 'نيلي', child: Text('نيلي')),
-                        DropdownMenuItem(value: 'ابار', child: Text('آبار')),
-                        DropdownMenuItem(value: 'اخرى', child: Text('أخرى')),
-                      ],
-                      onChanged: (value) => setState(() => _selectedIrrigationSystem = value),
-                    ),
-                    const SizedBox(height: 12),
+                        value: _selectedIrrigationSystem,
+                        decoration: _inputDec("نظام الري"),
+                        items: const [
+                          DropdownMenuItem(value: 'نيلي', child: Text('نيلي')),
+                          DropdownMenuItem(value: 'ابار', child: Text('آبار')),
+                          DropdownMenuItem(value: 'اخرى', child: Text('أخرى')),
+                        ],
+                        onChanged: (value) => setState(() => _selectedIrrigationSystem = value),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     DropdownButtonFormField<String>(
                       value: _selectedAreaUnit,
                       decoration: _inputDec("وحدة المساحة"),
