@@ -439,74 +439,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF003366),
-                side: const BorderSide(color: Color(0xFF003366)),
-                backgroundColor: _advancedFilters.isNotEmpty
-                    ? const Color(0xFF003366).withOpacity(0.15)
-                    : Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFF003366)),
+                borderRadius: BorderRadius.circular(12),
+                color: Colors.white,
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _selectedFilter,
+                  isExpanded: true,
+                  icon: const Icon(Icons.sort, color: Color(0xFF003366)),
+                  items: const [
+                    DropdownMenuItem(value: 'الأحدث', child: Text('الأحدث')),
+                    DropdownMenuItem(value: 'الأقدم', child: Text('الأقدم')),
+                    DropdownMenuItem(value: 'السعر الأقل', child: Text('السعر الأقل')),
+                    DropdownMenuItem(value: 'السعر الأعلى', child: Text('السعر الأعلى')),
+                    DropdownMenuItem(value: 'المساحة الأصغر', child: Text('المساحة الأصغر')),
+                    DropdownMenuItem(value: 'المساحة الأكبر', child: Text('المساحة الأكبر')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _selectedFilter = value);
+                  },
                 ),
-              ),
-              onPressed: _openFilterBottomSheet,
-              icon: const Icon(Icons.filter_list, size: 18),
-              label: Text(
-                _advancedFilters.isNotEmpty
-                    ? "فلتر مفعل ($activeFiltersCount)"
-                    : "بحث متقدم",
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          if (_advancedFilters.isNotEmpty) ...[
-            const SizedBox(width: 6),
-            IconButton(
-              onPressed: _clearFilters,
-              icon:
-                  const Icon(Icons.close_rounded, color: Colors.red, size: 20),
-              tooltip: "إلغاء الفلاتر",
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.red.withOpacity(0.1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(width: 8),
-          Expanded(
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF003366),
-                side: const BorderSide(color: Color(0xFF003366)),
-                backgroundColor: _selectedFilter == 'الأحدث'
-                    ? const Color(0xFF003366).withOpacity(0.15)
-                    : Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () {
-                setState(() {
-                  _selectedFilter =
-                      _selectedFilter == 'الأحدث' ? 'الأقدم' : 'الأحدث';
-                });
-              },
-              icon: Icon(
-                _selectedFilter == 'الأحدث'
-                    ? Icons.check_circle_rounded
-                    : Icons.history_rounded,
-                size: 18,
-              ),
-              label: Text(
-                _selectedFilter == 'الأحدث' ? "الأحدث أولاً" : "الأقدم أولاً",
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
