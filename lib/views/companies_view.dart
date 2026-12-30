@@ -177,13 +177,28 @@ class _CompaniesViewState extends State<CompaniesView> {
             ),
           ),
         ),
-        title: Text(
-          name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 15,
-            color: Color(0xFF003366),
-          ),
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: Color(0xFF003366),
+                ),
+              ),
+            ),
+            if (company.isVerified) ...[
+              const SizedBox(width: 5),
+              const Tooltip(
+                message: 'شركة موثقة من زهرة',
+                child: Icon(Icons.verified, color: Color(0xFF16865B), size: 18),
+              ),
+            ],
+          ],
         ),
         subtitle: Text(
           company.businessField?.isNotEmpty == true
