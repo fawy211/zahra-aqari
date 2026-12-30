@@ -11,12 +11,13 @@ class PaymentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          _isEnglish ? 'Promote listing' : 'تمييز الإعلان',
+        title: Text(
+          isEnglish ? 'Promote listing' : 'تمييز الإعلان',
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -48,8 +49,8 @@ class PaymentScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                _isEnglish ? 'Listing promotion is not currently available' : 'خدمة تمييز الإعلانات غير متاحة حالياً',
+              Text(
+                isEnglish ? 'Listing promotion is not currently available' : 'خدمة تمييز الإعلانات غير متاحة حالياً',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF003366),
@@ -81,7 +82,7 @@ class PaymentScreen extends StatelessWidget {
                     ),
                   ),
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(_isEnglish ? 'Back to listing' : 'العودة إلى الإعلان'),
+                  child: Text(isEnglish ? 'Back to listing' : 'العودة إلى الإعلان'),
                 ),
               ),
             ],
