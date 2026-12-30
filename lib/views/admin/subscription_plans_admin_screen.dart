@@ -10,7 +10,7 @@ class _SubscriptionPlansAdminScreenState extends State<SubscriptionPlansAdminScr
  final db=Supabase.instance.client; bool loading=true; String? error; List<Map<String,dynamic>> plans=[];
  @override void initState(){super.initState();load();}
  Future<void> load() async {
-  setState(()=>{loading=true,error=null});
+  setState(() { loading = true; error = null; });
   try { final rows=await db.rpc('wallet_admin_list_subscription_plans'); if(mounted)setState(()=>plans=List<Map<String,dynamic>>.from(rows as List));}
   catch(e){if(mounted)setState(()=>error=e.toString());}
   finally{if(mounted)setState(()=>loading=false);}
