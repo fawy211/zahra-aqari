@@ -5,6 +5,7 @@ import 'admin/reports_review_screen.dart';
 import 'admin/admin_management_screen.dart';
 import 'admin/wallet_topup_review_screen.dart';
 import 'admin/wallet_payment_methods_screen.dart';
+import 'admin/subscription_plans_admin_screen.dart';
 
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
@@ -45,6 +46,17 @@ class AdminPanelScreen extends StatelessWidget {
                 MaterialPageRoute(
                   builder: (_) => const ReportsReviewScreen(),
                 ),
+              );
+            },
+          ),
+          FutureBuilder<bool>(
+            future: AdminService().isSuperAdmin(),
+            builder: (context, snapshot) {
+              if (snapshot.data != true) return const SizedBox.shrink();
+              return IconButton(
+                tooltip: 'إدارة الباقات والأسعار',
+                icon: const Icon(Icons.sell_outlined),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionPlansAdminScreen())),
               );
             },
           ),
