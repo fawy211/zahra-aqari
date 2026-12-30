@@ -299,8 +299,12 @@ class CompanyProfileView extends StatelessWidget {
     final currentUserId = supabase.auth.currentUser?.id;
 
     if (currentUserId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى تسجيل الدخول أولاً')),
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const LoginRequiredView(
+            message: 'سجّل الدخول أولاً حتى تتمكن من التواصل مع الشركة.',
+          ),
+        ),
       );
       return;
     }
