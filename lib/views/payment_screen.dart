@@ -7,8 +7,6 @@ class PaymentScreen extends StatelessWidget {
 
   const PaymentScreen({super.key, required this.propertyId});
 
-  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
-
   @override
   Widget build(BuildContext context) {
     final isEnglish = Localizations.localeOf(context).languageCode == 'en';
