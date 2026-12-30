@@ -182,12 +182,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final theme = Theme.of(context);
     // الطريقة الآمنة نهائياً: لو المستخدم غير مسجل دخول، اعرض شاشة تسجيل الدخول فوراً
     if (_currentUser == null) {
       return Scaffold(
-        backgroundColor: Colors.grey[50],
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text("حسابي",
+          title: Text(isArabic ? 'حسابي' : 'My account',
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -206,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     size: 80, color: Color(0xFF003366)),
                 const SizedBox(height: 16),
                 const Text(
-                  "يرجى تسجيل الدخول لعرض حسابك والتحكم بإعداداتك",
+                  isArabic ? 'يرجى تسجيل الدخول لعرض حسابك والتحكم بإعداداتك' : 'Please sign in to view and manage your account',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 16,
@@ -228,7 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                     );
                   },
-                  child: const Text("تسجيل الدخول",
+                  child: Text(isArabic ? 'تسجيل الدخول' : 'Sign in',
                       style: TextStyle(fontSize: 16)),
                 ),
               ],
@@ -266,8 +268,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text(
-          "حسابي",
+        title: Text(
+          isArabic ? 'حسابي' : 'My account',
           style: TextStyle(
             color: Colors.white,
             fontSize: 18,
@@ -285,10 +287,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 20),
           _buildWalletCard(balance, currency, unavailable: _walletLoadFailed),
           const SizedBox(height: 20),
-          const _SectionTitle("الإعدادات العامة"),
+          _SectionTitle(isArabic ? 'الإعدادات العامة' : 'General settings'),
           _ProfileTile(
             icon: Icons.chat_bubble_outline_rounded,
-            title: "رسائلي",
+            title: isArabic ? 'رسائلي' : 'Messages',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ChatListScreen()),
@@ -296,7 +298,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _ProfileTile(
             icon: Icons.mail_outline_rounded,
-            title: "دعوات فرق العمل",
+            title: isArabic ? 'دعوات فرق العمل' : 'Workspace invitations',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -306,7 +308,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _ProfileTile(
             icon: Icons.apartment_rounded,
-            title: "دليل المكاتب العقارية",
+            title: isArabic ? 'دليل المكاتب العقارية' : 'Real estate offices',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const OfficesView()),
@@ -314,7 +316,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _ProfileTile(
             icon: Icons.favorite_border_rounded,
-            title: "عقاراتي المفضلة",
+            title: isArabic ? 'عقاراتي المفضلة' : 'My favorites',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => FavoritesView()),
@@ -322,7 +324,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _ProfileTile(
             icon: Icons.receipt_long_rounded,
-            title: "سجل العمليات المالية",
+            title: isArabic ? 'سجل العمليات المالية' : 'Payment history',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const PaymentHistoryScreen()),
@@ -330,7 +332,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           _ProfileTile(
             icon: Icons.edit_rounded,
-            title: "تعديل الملف الشخصي",
+            title: isArabic ? 'تعديل الملف الشخصي' : 'Edit profile',
             onTap: () async {
               await Navigator.push(
                 context,
@@ -347,10 +349,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           if (isAdmin) ...[
             const SizedBox(height: 10),
-            const _SectionTitle("لوحة الإدارة"),
+            _SectionTitle(isArabic ? 'لوحة الإدارة' : 'Administration'),
             _ProfileTile(
               icon: Icons.admin_panel_settings_rounded,
-              title: "لوحة تحكم المسؤول",
+              title: isArabic ? 'لوحة تحكم المسؤول' : 'Admin dashboard',
               color: Colors.red.shade700,
               onTap: () => Navigator.push(
                 context,
@@ -361,7 +363,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (_userModel!.accountType == 'company' ||
               _userModel!.accountType == 'office') ...[
             const SizedBox(height: 10),
-            const _SectionTitle("توثيق الجهة"),
+            _SectionTitle(isArabic ? 'توثيق الجهة' : 'Organization verification'),
             _ProfileTile(
               icon: Icons.verified_user_outlined,
               title: _userModel!.isVerifiedOffice ||
@@ -401,7 +403,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 20),
           _ProfileTile(
             icon: Icons.logout_rounded,
-            title: "تسجيل الخروج",
+            title: isArabic ? 'تسجيل الخروج' : 'Sign out',
             color: Colors.red.shade700,
             onTap: () => _confirmLogout(context),
           ),
@@ -425,6 +427,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileHeader(UserModel userModel, String email) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final String displayName =
         userModel.name.isNotEmpty ? userModel.name : email.split('@')[0];
     final String initial =
@@ -471,7 +474,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icon(Icons.verified, color: Color(0xFF16865B), size: 17),
               SizedBox(width: 5),
               Text(
-                'موثّق من زهرة',
+                isArabic ? 'موثّق من زهرة' : 'Verified by Zahra',
                 style: TextStyle(
                   color: Color(0xFF16865B),
                   fontWeight: FontWeight.w600,
@@ -486,6 +489,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildWalletCard(num balance, String currency, {required bool unavailable}) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
@@ -512,12 +516,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "الرصيد المتاح",
+                    isArabic ? 'الرصيد المتاح' : 'Available balance',
                     style: TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    unavailable ? "الرصيد غير متاح حالياً" : "$balance $currency",
+                    unavailable ? (isArabic ? 'الرصيد غير متاح حالياً' : 'Balance unavailable') : '$balance $currency',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -534,6 +538,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final bool? result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -544,13 +549,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               TextStyle(color: Color(0xFF003366), fontWeight: FontWeight.bold),
         ),
         content: Text(
-          "هل أنت متأكد من رغبتك في تسجيل الخروج؟",
+          isArabic ? 'هل أنت متأكد من رغبتك في تسجيل الخروج؟' : 'Are you sure you want to sign out?',
           style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text("إلغاء", style: TextStyle(color: Colors.grey.shade600)),
+            child: Text(isArabic ? 'إلغاء' : 'Cancel', style: TextStyle(color: Colors.grey.shade600)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
