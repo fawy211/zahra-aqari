@@ -26,6 +26,15 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
   String? _isNegotiable;
   String? _selectedRooms;
   String? _selectedFloor;
+  String? _selectedAgriculturalActivity;
+  String? _selectedSoilType;
+  String? _selectedIrrigationSystem;
+  String? _selectedAreaUnit;
+  String? _selectedContactMethod;
+  String? _selectedUtility;
+  final TextEditingController _streetController = TextEditingController();
+  final TextEditingController _keywordController = TextEditingController();
+  final TextEditingController _floorOverTenController = TextEditingController();
   final Set<String> _selectedAmenities = {};
   final TextEditingController _cityController = TextEditingController();
 
@@ -53,6 +62,15 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     _isNegotiable = _normalizeYesNo(widget.initialFilters['is_negotiable']);
     _selectedRooms = widget.initialFilters['rooms']?.toString();
     _selectedFloor = widget.initialFilters['floor']?.toString();
+    _selectedAgriculturalActivity = widget.initialFilters['agricultural_activity']?.toString();
+    _selectedSoilType = widget.initialFilters['soil_type']?.toString();
+    _selectedIrrigationSystem = widget.initialFilters['irrigation_system']?.toString();
+    _selectedAreaUnit = widget.initialFilters['area_unit']?.toString();
+    _selectedContactMethod = widget.initialFilters['contact_method']?.toString();
+    _selectedUtility = widget.initialFilters['utility']?.toString();
+    _streetController.text = widget.initialFilters['street']?.toString() ?? '';
+    _keywordController.text = widget.initialFilters['keyword']?.toString() ?? '';
+    _floorOverTenController.text = widget.initialFilters['floor_over_10']?.toString() ?? '';
     final initialAmenities = widget.initialFilters['amenities'];
     if (initialAmenities is List) {
       _selectedAmenities.addAll(initialAmenities.map((value) => value.toString()));
@@ -72,6 +90,9 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
   @override
   void dispose() {
     _cityController.dispose();
+    _streetController.dispose();
+    _keywordController.dispose();
+    _floorOverTenController.dispose();
     _minPriceController.dispose();
     _maxPriceController.dispose();
     _minAreaController.dispose();
@@ -89,6 +110,15 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       _isNegotiable = null;
       _selectedRooms = null;
       _selectedFloor = null;
+      _selectedAgriculturalActivity = null;
+      _selectedSoilType = null;
+      _selectedIrrigationSystem = null;
+      _selectedAreaUnit = null;
+      _selectedContactMethod = null;
+      _selectedUtility = null;
+      _streetController.clear();
+      _keywordController.clear();
+      _floorOverTenController.clear();
       _selectedAmenities.clear();
       _cityController.clear();
       _minPriceController.clear();
@@ -138,6 +168,15 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
       'is_negotiable': _isNegotiable,
       'rooms': _selectedRooms,
       'floor': _selectedFloor,
+      'agricultural_activity': _selectedAgriculturalActivity,
+      'soil_type': _selectedSoilType,
+      'irrigation_system': _selectedIrrigationSystem,
+      'area_unit': _selectedAreaUnit,
+      'contact_method': _selectedContactMethod,
+      'utility': _selectedUtility,
+      'street': _streetController.text.trim(),
+      'keyword': _keywordController.text.trim(),
+      'floor_over_10': _floorOverTenController.text.trim(),
       'amenities': _selectedAmenities.toList()..sort(),
       'min_price': minPrice?.toString(),
       'max_price': maxPrice?.toString(),
@@ -336,6 +375,17 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ),
                   const SizedBox(height: 12),
 
+                  TextField(
+                    controller: _streetController,
+                    decoration: _inputDec("الشارع"),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _keywordController,
+                    decoration: _inputDec("كلمة في عنوان الإعلان"),
+                  ),
+                  const SizedBox(height: 12),
+
                   // Number of rooms
                   DropdownButtonFormField<String>(
                     value: _selectedRooms,
@@ -379,6 +429,27 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                       DropdownMenuItem(value: 'roof', child: Text('الروف / الأخير')),
                     ],
                     onChanged: (value) => setState(() => _selectedFloor = value),
+                  ),
+                  if (_selectedFloor == 'more_than_10') ...[
+                    TextField(
+                      controller: _floorOverTenController,
+                      keyboardType: TextInputType.number,
+                      decoration: _inputDec("رقم الدور (أكثر من 10)"),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // Utilities
+                  DropdownButtonFormField<String>(
+                    value: _selectedUtility,
+                    decoration: _inputDec("المرافق"),
+                    items: const [
+                      DropdownMenuItem(value: 'electricity', child: Text('عداد كهرباء')),
+                      DropdownMenuItem(value: 'water', child: Text('عداد مياه')),
+                      DropdownMenuItem(value: 'gas', child: Text('عداد غاز')),
+                      DropdownMenuItem(value: 'phone', child: Text('خط تليفون أرضي')),
+                    ],
+                    onChanged: (value) => setState(() => _selectedUtility = value),
                   ),
                   const SizedBox(height: 12),
 
@@ -436,6 +507,56 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                   ),
                   const SizedBox(height: 12),
 
+                  if (_selectedMainCategory == 'agricultural') ...[
+                    DropdownButtonFormField<String>(
+                      value: _selectedAgriculturalActivity,
+                      decoration: _inputDec("النشاط الزراعي"),
+                      items: const [
+                        DropdownMenuItem(value: 'استراحة للبيع', child: Text('استراحة للبيع')),
+                        DropdownMenuItem(value: 'استراحة للإيجار', child: Text('استراحة للإيجار')),
+                        DropdownMenuItem(value: 'إنتاج زراعي', child: Text('إنتاج زراعي')),
+                        DropdownMenuItem(value: 'إنتاج حيواني', child: Text('إنتاج حيواني')),
+                      ],
+                      onChanged: (value) => setState(() => _selectedAgriculturalActivity = value),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _selectedSoilType,
+                      decoration: _inputDec("نوع التربة"),
+                      items: const [
+                        DropdownMenuItem(value: 'طينية', child: Text('طينية')),
+                        DropdownMenuItem(value: 'رملية', child: Text('رملية')),
+                        DropdownMenuItem(value: 'جيرية', child: Text('جيرية')),
+                        DropdownMenuItem(value: 'اخرى', child: Text('أخرى')),
+                      ],
+                      onChanged: (value) => setState(() => _selectedSoilType = value),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _selectedIrrigationSystem,
+                      decoration: _inputDec("نظام الري"),
+                      items: const [
+                        DropdownMenuItem(value: 'نيلي', child: Text('نيلي')),
+                        DropdownMenuItem(value: 'ابار', child: Text('آبار')),
+                        DropdownMenuItem(value: 'اخرى', child: Text('أخرى')),
+                      ],
+                      onChanged: (value) => setState(() => _selectedIrrigationSystem = value),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _selectedAreaUnit,
+                      decoration: _inputDec("وحدة المساحة"),
+                      items: const [
+                        DropdownMenuItem(value: 'فدان', child: Text('فدان')),
+                        DropdownMenuItem(value: 'قيراط', child: Text('قيراط')),
+                        DropdownMenuItem(value: 'سهم', child: Text('سهم')),
+                        DropdownMenuItem(value: 'م²', child: Text('متر مربع')),
+                      ],
+                      onChanged: (value) => setState(() => _selectedAreaUnit = value),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // Price Range
                   Row(
                     children: [
@@ -492,6 +613,19 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
                           value: 'شركة', child: Text('شركة عقارية')),
                     ],
                     onChanged: (val) => setState(() => _advertiserType = val),
+                  ),
+                  const SizedBox(height: 12),
+
+                  DropdownButtonFormField<String>(
+                    value: _selectedContactMethod,
+                    decoration: _inputDec("طريقة التواصل"),
+                    items: const [
+                      DropdownMenuItem(value: 'whatsapp', child: Text('واتساب')),
+                      DropdownMenuItem(value: 'call', child: Text('مكالمات')),
+                      DropdownMenuItem(value: 'chat', child: Text('شات')),
+                      DropdownMenuItem(value: 'all', child: Text('الكل')),
+                    ],
+                    onChanged: (value) => setState(() => _selectedContactMethod = value),
                   ),
                   const SizedBox(height: 12),
 
