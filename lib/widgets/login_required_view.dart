@@ -40,7 +40,7 @@ class LoginRequiredView extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: signedIn
-                          ? () => Navigator.of(context).popUntil((route) => route.isFirst)
+                          ? () => Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false)
                           : () => Navigator.of(context).push(
                                 MaterialPageRoute(builder: (_) => const LoginScreen()),
                               ),
