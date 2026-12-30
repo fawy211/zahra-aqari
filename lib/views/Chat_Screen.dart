@@ -40,17 +40,19 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
+
   @override
   Widget build(BuildContext context) {
     // امنع فتح واجهة الرسائل دون جلسة مصادقة؛ وتظل RLS هي الحماية الفعلية للبيانات.
     if (currentUser == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('المحادثة'),
+          title: Text(_isEnglish ? 'Chat' : 'المحادثة'),
           backgroundColor: const Color(0xFF003366),
         ),
         body: const Center(
-          child: Text('يرجى تسجيل الدخول لعرض المحادثة وإرسال الرسائل'),
+          child: Text(_isEnglish ? 'Please sign in to view this chat and send messages.' : 'يرجى تسجيل الدخول لعرض المحادثة وإرسال الرسائل'),
         ),
       );
     }
@@ -239,7 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _sendMessage(),
                   decoration: const InputDecoration(
-                    hintText: "اكتب رسالتك هنا...",
+                    hintText: _isEnglish ? 'Write your message...' : 'اكتب رسالتك هنا...',
                     hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
                     border: InputBorder.none,
                   ),
@@ -312,7 +314,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('تم إرسال الرسالة، لكن تعذر تحديث ترتيب المحادثات.'),
+              content: Text(_isEnglish ? 'Message sent, but the chat order could not be updated.' : 'تم إرسال الرسالة، لكن تعذر تحديث ترتيب المحادثات.'),
               backgroundColor: Colors.orange.shade800,
               behavior: SnackBarBehavior.floating,
             ),
@@ -323,7 +325,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('تعذر إرسال الرسالة. النص ما زال محفوظاً، حاول مرة أخرى.'),
+            content: Text(_isEnglish ? 'Could not send the message. Your text is still saved; please try again.' : 'تعذر إرسال الرسالة. النص ما زال محفوظاً، حاول مرة أخرى.'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
