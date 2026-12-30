@@ -152,7 +152,7 @@ BEGIN
     RAISE EXCEPTION 'يجب تسجيل الدخول أولاً' USING ERRCODE = '28000';
   END IF;
 
-  IF jsonb_typeof(p_document_paths) <> 'array' THEN
+  IF p_document_paths IS NULL OR jsonb_typeof(p_document_paths) <> 'array' THEN
     RAISE EXCEPTION 'قائمة المستندات غير صالحة' USING ERRCODE = '22023';
   END IF;
 
@@ -266,7 +266,9 @@ BEGIN
     RAISE EXCEPTION 'الطلب غير موجود أو تمت مراجعته بالفعل' USING ERRCODE = 'P0002';
   END IF;
 
-  IF jsonb_array_length(v_request.document_paths) < 1 THEN
+  IF v_request.document_paths IS NULL
+     OR jsonb_typeof(v_request.document_paths) <> 'array'
+     OR jsonb_array_length(v_request.document_paths) < 1 THEN
     RAISE EXCEPTION 'لا يمكن اعتماد طلب دون مستندات مرفقة' USING ERRCODE = '22023';
   END IF;
 
