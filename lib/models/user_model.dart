@@ -75,8 +75,6 @@ class UserModel {
       'account_type': accountType,
       'subscription_plan': subscriptionPlan,
       'ads_count': adsCount,
-      'is_verified_office': isVerifiedOffice,
-      'is_verified_company': isVerifiedCompany,
       'avatar_path': avatarPath,
       'phone': phone,
       'company_name': companyName,
