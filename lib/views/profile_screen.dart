@@ -477,7 +477,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         if (userModel.isVerifiedOffice || userModel.isVerifiedCompany) ...[
           const SizedBox(height: 8),
-          const Row(
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.verified, color: Color(0xFF16865B), size: 17),
