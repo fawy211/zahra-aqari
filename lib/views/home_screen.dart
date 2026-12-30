@@ -112,8 +112,8 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
       : (selectedFloors == null || selectedFloors.toString().trim().isEmpty
           ? const <String>[]
           : <String>[selectedFloors.toString().trim()]);
-  for (final floor in floorValues) {
-    query = query.contains('floor', [floor]);
+  if (floorValues.isNotEmpty) {
+    query = query.overlaps('floor', floorValues.toList());
   }
   final floorOverTen = filters['floor_over_10']?.toString().trim() ?? '';
   if (floorValues.contains('more_than_10') && floorOverTen.isNotEmpty) {
