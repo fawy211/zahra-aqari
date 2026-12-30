@@ -13,6 +13,7 @@ import 'package:aqari_app/views/favorites_view.dart';
 import 'package:aqari_app/views/payment_history_screen.dart';
 import 'package:aqari_app/views/wallet_screen.dart';
 import 'package:aqari_app/views/login_screen.dart';
+import 'package:aqari_app/views/settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -288,6 +289,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _buildWalletCard(balance, currency, unavailable: _walletLoadFailed),
           const SizedBox(height: 20),
           _SectionTitle(isArabic ? 'الإعدادات العامة' : 'General settings'),
+          _ProfileTile(
+            icon: Icons.settings_rounded,
+            title: isArabic ? 'إعدادات التطبيق' : 'App settings',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
           _ProfileTile(
             icon: Icons.chat_bubble_outline_rounded,
             title: isArabic ? 'رسائلي' : 'Messages',
