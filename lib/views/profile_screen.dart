@@ -372,19 +372,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _userModel!.isVerifiedCompany
                   ? "شارة التوثيق معتمدة من إدارة زهرة"
                   : "ارفع مستندات إثبات النشاط للحصول على شارة التوثيق",
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => OrganizationVerificationScreen(
-                    organizationType: _userModel!.accountType,
-                    organizationName: _userModel!.companyName.isNotEmpty
-                        ? _userModel!.companyName
-                        : _userModel!.name,
-                    phone: _userModel!.phone,
-                    email: email,
+              onTap: () {
+                if (_userModel!.isVerifiedOffice ||
+                    _userModel!.isVerifiedCompany) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('هذا الحساب حاصل بالفعل على شارة التوثيق من زهرة'),
+                    ),
+                  );
+                  return;
+                }
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => OrganizationVerificationScreen(
+                      organizationType: _userModel!.accountType,
+                      organizationName: _userModel!.companyName.isNotEmpty
+                          ? _userModel!.companyName
+                          : _userModel!.name,
+                      phone: _userModel!.phone,
+                      email: email,
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
           const SizedBox(height: 20),
