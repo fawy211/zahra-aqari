@@ -34,6 +34,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       videoMinutes <= 0
           ? "لا يتوفر رفع فيديو لهذه الباقة"
           : "فيديو لكل إعلان بمدة تصل إلى $videoMinutes دقيقة",
+      if (plan.description.isNotEmpty) plan.description,
+      ...plan.extraDetails,
     ];
   }
 
@@ -221,7 +223,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   Text(
                     isFree
                         ? "مجاناً"
-                        : '${currencyFormat.format(plan.price)} / شهر',
+                        : '${currencyFormat.format(plan.price)} / ${plan.durationDays} يوم',
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
