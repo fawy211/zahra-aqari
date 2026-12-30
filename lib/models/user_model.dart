@@ -1,4 +1,11 @@
 class UserModel {
+  static bool _readBool(dynamic val) {
+    if (val is bool) return val;
+    if (val is String) return val.toLowerCase() == 'true';
+    if (val is int) return val == 1;
+    return false;
+  }
+
   final String uid;
   final String email;
   final String name; // الاسم لعرضه في واجهة المستخدم
@@ -7,6 +14,7 @@ class UserModel {
   final String subscriptionPlan; // خطة الاشتراك ('free', 'basic', etc.)
   final int adsCount; // عدد الإعلانات المتاحة
   final bool isVerifiedOffice; // توثيق المكتب
+  final bool isVerifiedCompany; // توثيق الشركة
   final String avatarPath; // مسار صورة الحساب في Storage
   final String phone;
   final String companyName;
@@ -20,6 +28,7 @@ class UserModel {
     this.subscriptionPlan = 'free',
     this.adsCount = 0,
     this.isVerifiedOffice = false,
+    this.isVerifiedCompany = false,
     this.avatarPath = '',
     this.phone = '',
     this.companyName = '',
@@ -51,13 +60,8 @@ class UserModel {
       avatarPath: map['avatar_path']?.toString() ?? '',
       phone: map['phone']?.toString() ?? '',
       companyName: map['company_name']?.toString() ?? '',
-      isVerifiedOffice: () {
-        final val = map['is_verified_office'] ?? map['isVerifiedOffice'];
-        if (val is bool) return val;
-        if (val is String) return val.toLowerCase() == 'true';
-        if (val is int) return val == 1;
-        return false;
-      }(),
+      isVerifiedOffice: _readBool(map['is_verified_office'] ?? map['isVerifiedOffice']),
+      isVerifiedCompany: _readBool(map['is_verified_company'] ?? map['isVerifiedCompany']),
     );
   }
 
@@ -72,6 +76,7 @@ class UserModel {
       'subscription_plan': subscriptionPlan,
       'ads_count': adsCount,
       'is_verified_office': isVerifiedOffice,
+      'is_verified_company': isVerifiedCompany,
       'avatar_path': avatarPath,
       'phone': phone,
       'company_name': companyName,
@@ -87,6 +92,7 @@ class UserModel {
     String? subscriptionPlan,
     int? adsCount,
     bool? isVerifiedOffice,
+    bool? isVerifiedCompany,
     String? avatarPath,
     String? phone,
     String? companyName,
@@ -100,6 +106,7 @@ class UserModel {
       subscriptionPlan: subscriptionPlan ?? this.subscriptionPlan,
       adsCount: adsCount ?? this.adsCount,
       isVerifiedOffice: isVerifiedOffice ?? this.isVerifiedOffice,
+      isVerifiedCompany: isVerifiedCompany ?? this.isVerifiedCompany,
       avatarPath: avatarPath ?? this.avatarPath,
       phone: phone ?? this.phone,
       companyName: companyName ?? this.companyName,
