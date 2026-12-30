@@ -24,9 +24,7 @@ class _CompaniesViewState extends State<CompaniesView> {
     super.initState();
     // Keep one stream for the lifetime of the screen; rebuilding the search
     // field must not restart the periodic directory subscription.
-    if (Supabase.instance.client.auth.currentUser != null) {
-      _companiesStream = _companyService.getCompanies();
-    }
+    _companiesStream = _companyService.getCompanies();
   }
 
   @override
