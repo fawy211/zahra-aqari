@@ -192,8 +192,8 @@ class _PropertyFilterBottomSheetState extends State<PropertyFilterBottomSheet> {
     if ((minPrice != null && maxPrice != null && minPrice > maxPrice) ||
         (minArea != null && maxArea != null && minArea > maxArea)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(_localized('تأكد أن الحد الأدنى لا يتجاوز الحد الأعلى')),
+        SnackBar(
+          content: Text(_localized('تأكد أن الحد الأدنى لا يتجاوز الحد الأعلى')), 
         ),
       );
       return;
