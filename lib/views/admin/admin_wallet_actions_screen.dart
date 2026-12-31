@@ -35,7 +35,7 @@ class _AdminWalletActionsScreenState extends State<AdminWalletActionsScreen> {
         'p_user_email': email.text.trim(),
         'p_amount': value,
         'p_reason': reason.text.trim(),
-        'p_idempotency_key': 'bonus-\${DateTime.now().microsecondsSinceEpoch}',
+        'p_idempotency_key': 'bonus-${DateTime.now().microsecondsSinceEpoch}',
       });
       email.clear(); amount.clear(); reason.clear();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isArabic ? 'تمت إضافة المكافأة إلى المحفظة' : 'Bonus credited successfully')));
