@@ -7,6 +7,8 @@ import 'admin/wallet_topup_review_screen.dart';
 import 'admin/wallet_payment_methods_screen.dart';
 import 'admin/subscription_plans_admin_screen.dart';
 import 'admin/organization_verification_admin_screen.dart';
+import 'admin/admin_wallet_actions_screen.dart';
+import 'admin/admin_business_reports_screen.dart';
 
 class AdminPanelScreen extends StatelessWidget {
   const AdminPanelScreen({super.key});
@@ -28,6 +30,16 @@ class AdminPanelScreen extends StatelessWidget {
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
+          IconButton(
+            tooltip: 'التقارير الإدارية',
+            icon: const Icon(Icons.analytics_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminBusinessReportsScreen())),
+          ),
+          IconButton(
+            tooltip: 'إضافة مكافأة رصيد',
+            icon: const Icon(Icons.card_giftcard_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminWalletActionsScreen())),
+          ),
           IconButton(
             tooltip: 'طلبات شحن المحافظ',
             icon: const Icon(Icons.account_balance_wallet_outlined),
