@@ -146,7 +146,7 @@ class _WalletScreenState extends State<WalletScreen> {
         await db.rpc('wallet_transfer_to_user', params: {
           'p_recipient_email': email.text.trim(),
           'p_amount': num.parse(amount.text),
-          'p_idempotency_key': 'xfer-\${DateTime.now().microsecondsSinceEpoch}',
+          'p_idempotency_key': 'xfer-${DateTime.now().microsecondsSinceEpoch}',
           'p_note': note.text.trim().isEmpty ? null : note.text.trim(),
         });
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
