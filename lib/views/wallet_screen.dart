@@ -121,8 +121,8 @@ class _WalletScreenState extends State<WalletScreen> {
                 decoration: InputDecoration(labelText: isArabic ? 'المبلغ بالجنيه' : 'Amount in EGP'),
                 validator: (v) {
                   final n = num.tryParse(v ?? '');
-                  return n == null || n <= 0 || n > 10000
-                      ? (isArabic ? 'المبلغ يجب أن يكون أكبر من صفر وحتى 10,000 جنيه' : 'Amount must be above zero and at most EGP 10,000')
+                  return n == null || n <= 0 || n > 50000
+                      ? (isArabic ? 'المبلغ يجب أن يكون أكبر من صفر وحتى 50,000 جنيه' : 'Amount must be above zero and at most EGP 50,000')
                       : null;
                 },
               ),
