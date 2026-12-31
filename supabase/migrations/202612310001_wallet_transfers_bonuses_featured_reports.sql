@@ -64,7 +64,7 @@ DECLARE
   v_key text := trim(coalesce(p_idempotency_key,''));
 BEGIN
   IF v_sender IS NULL THEN RAISE EXCEPTION 'يجب تسجيل الدخول أولاً' USING ERRCODE='42501'; END IF;
-  IF p_amount IS NULL OR p_amount <= 0 OR p_amount > 10000 OR round(p_amount,2) <> p_amount
+  IF p_amount IS NULL OR p_amount <= 0 OR p_amount > 50000 OR round(p_amount,2) <> p_amount
      OR length(v_key) NOT BETWEEN 8 AND 100 THEN
     RAISE EXCEPTION 'بيانات التحويل غير صالحة' USING ERRCODE='22023';
   END IF;
