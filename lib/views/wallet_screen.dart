@@ -92,6 +92,76 @@ class _WalletScreenState extends State<WalletScreen> {
     amount.dispose(); reference.dispose();
   }
 
+
+  Future<void> transferBalance() async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final email = TextEditingController();
+    final amount = TextEditingController();
+    final note = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isArabic ? 'تحويل رصيد لمستخدم' : 'Transfer wallet balance'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextFormField(
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(labelText: isArabic ? 'بريد المستلم الإلكتروني' : 'Recipient email'),
+                validator: (v) => v == null || !v.contains('@')
+                    ? (isArabic ? 'أدخل بريداً إلكترونياً صحيحاً' : 'Enter a valid email')
+                    : null,
+              ),
+              TextFormField(
+                controller: amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: isArabic ? 'المبلغ بالجنيه' : 'Amount in EGP'),
+                validator: (v) {
+                  final n = num.tryParse(v ?? '');
+                  return n == null || n <= 0 || n > 10000
+                      ? (isArabic ? 'المبلغ يجب أن يكون أكبر من صفر وحتى 10,000 جنيه' : 'Amount must be above zero and at most EGP 10,000')
+                      : null;
+                },
+              ),
+              TextFormField(
+                controller: note,
+                maxLength: 250,
+                decoration: InputDecoration(labelText: isArabic ? 'ملاحظة (اختياري)' : 'Note (optional)'),
+              ),
+            ]),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(isArabic ? 'إلغاء' : 'Cancel')),
+          FilledButton(onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(ctx, true); },
+            child: Text(isArabic ? 'تأكيد التحويل' : 'Confirm transfer')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      try {
+        await db.rpc('wallet_transfer_to_user', params: {
+          'p_recipient_email': email.text.trim(),
+          'p_amount': num.parse(amount.text),
+          'p_idempotency_key': 'xfer-\${DateTime.now().microsecondsSinceEpoch}',
+          'p_note': note.text.trim().isEmpty ? null : note.text.trim(),
+        });
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(isArabic ? 'تم تحويل الرصيد بنجاح' : 'Balance transferred successfully'),
+        ));
+        await load();
+      } catch (e) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text((isArabic ? 'تعذر التحويل: ' : 'Transfer failed: ') + e.toString()),
+        ));
+      }
+    }
+    email.dispose(); amount.dispose(); note.dispose();
+  }
+
   String status(dynamic s) => s == 'pending' ? (Localizations.localeOf(context).languageCode == 'ar' ? 'قيد المراجعة' : 'Pending review') : s == 'approved' ? (Localizations.localeOf(context).languageCode == 'ar' ? 'تم الاعتماد' : 'Approved') : s == 'rejected' ? (Localizations.localeOf(context).languageCode == 'ar' ? 'مرفوض' : 'Rejected') : (s?.toString() ?? '-');
   @override
   Widget build(BuildContext context) {
@@ -106,6 +176,8 @@ class _WalletScreenState extends State<WalletScreen> {
         Text((wallet?['balance'] ?? 0).toString() + ' ج.م', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: requestTopup, icon: const Icon(Icons.add_card), label: Text(isArabic ? 'طلب شحن الرصيد' : 'Request top-up'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF003366))),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(onPressed: transferBalance, icon: const Icon(Icons.swap_horiz), label: Text(isArabic ? 'تحويل رصيد لمستخدم آخر' : 'Transfer to another user'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70))),
       ]))),
       const SizedBox(height: 20), Text(isArabic ? 'طلبات الشحن' : 'Top-up requests', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
       if (requests.isEmpty) ListTile(title: Text(isArabic ? 'لا توجد طلبات شحن' : 'No top-up requests')),
