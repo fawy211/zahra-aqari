@@ -20,13 +20,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
         'wallet_purchase_featured_ad',
         params: {
           'p_property_id': widget.propertyId,
-          'p_idempotency_key': 'featured-\${DateTime.now().microsecondsSinceEpoch}',
+          'p_idempotency_key': 'featured-${DateTime.now().microsecondsSinceEpoch}',
         },
       );
       if (!mounted) return;
       final data = Map<String, dynamic>.from(result as Map);
       final expiry = DateTime.tryParse(data['expires_at']?.toString() ?? '')?.toLocal();
-      final expiryText = expiry == null ? '' : '\${expiry.day}/\${expiry.month}/\${expiry.year}';
+      final expiryText = expiry == null ? '' : '${expiry.day}/${expiry.month}/${expiry.year}';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(isEnglish
             ? 'Listing featured for 10 days. Ends: $expiryText'
