@@ -1,11 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Payment and featured-listing activation remain disabled until a verified
-/// server-side payment flow is connected.
-class PaymentScreen extends StatelessWidget {
+class PaymentScreen extends StatefulWidget {
   final String propertyId;
-
   const PaymentScreen({super.key, required this.propertyId});
+
+  @override
+  State<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  bool processing = false;
+  Future<void> purchase() async {
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    if (widget.propertyId.trim().isEmpty) return;
+    setState(() => processing = true);
+    try {
+      final result = await Supabase.instance.client.rpc(
+        'wallet_purchase_featured_ad',
+        params: {
+          'p_property_id': widget.propertyId,
+          'p_idempotency_key': 'featured-\${DateTime.now().microsecondsSinceEpoch}',
+        },
+      );
+      if (!mounted) return;
+      final data = Map<String, dynamic>.from(result as Map);
+      final expiry = DateTime.tryParse(data['expires_at']?.toString() ?? '')?.toLocal();
+      final expiryText = expiry == null ? '' : '\${expiry.day}/\${expiry.month}/\${expiry.year}';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(isEnglish
+            ? 'Listing featured for 10 days. Ends: $expiryText'
+            : 'تم تمييز الإعلان لمدة 10 أيام. ينتهي في: $expiryText'),
+        backgroundColor: Colors.green,
+      ));
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text((isEnglish ? 'Could not feature listing: ' : 'تعذر تمييز الإعلان: ') + e.toString()),
+        backgroundColor: Colors.red,
+      ));
+    } finally {
+      if (mounted) setState(() => processing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,78 +50,38 @@ class PaymentScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(
-          isEnglish ? 'Promote listing' : 'تمييز الإعلان',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: theme.colorScheme.primary,
-        centerTitle: true,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: AppBar(title: Text(isEnglish ? 'Promote listing' : 'تمييز الإعلان')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF003366).withOpacity(0.08),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.workspace_premium_outlined,
-                  size: 44,
-                  color: Color(0xFF003366),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                isEnglish ? 'Listing promotion is not currently available' : 'خدمة تمييز الإعلانات غير متاحة حالياً',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Color(0xFF003366),
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'سيتم إتاحة الباقات والأسعار بعد ربط وسيلة دفع آمنة والتحقق من الدفع على الخادم. لم يتم خصم أي مبلغ أو تغيير حالة إعلانك.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey[700],
-                  fontSize: 14,
-                  height: 1.7,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF003366),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(isEnglish ? 'Back to listing' : 'العودة إلى الإعلان'),
-                ),
-              ),
-            ],
-          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.workspace_premium_rounded, size: 76, color: Color(0xFFC5A059)),
+            const SizedBox(height: 18),
+            Text(isEnglish ? 'Featured listing' : 'تمييز الإعلان', style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 10),
+            Text(
+              isEnglish
+                ? 'Your listing will receive featured status for 10 days.'
+                : 'سيحصل إعلانك على حالة مميز لمدة 10 أيام.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 14),
+            Text(isEnglish ? 'EGP 100' : '100 جنيه مصري',
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF003366))),
+            const SizedBox(height: 8),
+            Text(isEnglish
+              ? 'The amount will be deducted from your Zahra wallet after the server confirms the purchase.'
+              : 'سيتم خصم المبلغ من محفظة زهرة بعد تأكيد العملية على الخادم.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: processing ? null : purchase,
+              icon: processing ? const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)) : const Icon(Icons.workspace_premium),
+              label: Text(isEnglish ? 'Pay EGP 100 and feature for 10 days' : 'ادفع 100 جنيه وميّز الإعلان لمدة 10 أيام'),
+            )),
+          ]),
         ),
       ),
     );
