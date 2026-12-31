@@ -69,7 +69,7 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
       }
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/zahra_admin_report_${DateTime.now().millisecondsSinceEpoch}.csv');
-      await file.writeAsString('\\uFEFF${b.toString()}', encoding: utf8);
+      await file.writeAsString('\uFEFF${b.toString()}', encoding: utf8);
       await Share.shareXFiles([XFile(file.path, mimeType: 'text/csv')], text: 'Zahra admin report');
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر تصدير التقرير: $e')));
@@ -85,7 +85,7 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
 
   Future<void> chooseTo() async {
     final picked = await showDatePicker(context: context, initialDate: to, firstDate: from, lastDate: DateTime.now().add(const Duration(days: 1)));
-    if (picked != null) setState(() => to = picked);
+    if (picked != null) setState(() => to = DateTime(picked.year, picked.month, picked.day, 23, 59, 59));
   }
 
   String _date(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
