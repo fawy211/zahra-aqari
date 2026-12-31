@@ -41,7 +41,7 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
 
   String _csvCell(dynamic value) {
     final raw = value == null ? '' : value is Map || value is List ? jsonEncode(value) : value.toString();
-    return '"\${raw.replaceAll('"', '""')}"';
+    return '"${raw.replaceAll('"', '""')}"';
   }
 
   Future<void> exportCsv() async {
@@ -52,7 +52,7 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
       final summary = Map<String, dynamic>.from(report!['summary'] as Map? ?? {});
       b.writeln('Summary');
       b.writeln('Metric,Value');
-      summary.forEach((k, v) => b.writeln('\${_csvCell(k)},\${_csvCell(v)}'));
+      summary.forEach((k, v) => b.writeln('${_csvCell(k)},${_csvCell(v)}'));
       for (final section in ['users', 'properties', 'wallet_transactions', 'payments']) {
         b.writeln();
         b.writeln(section);
@@ -68,8 +68,8 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
         }
       }
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('\${dir.path}/zahra_admin_report_\${DateTime.now().millisecondsSinceEpoch}.csv');
-      await file.writeAsString('\\uFEFF\${b.toString()}', encoding: utf8);
+      final file = File('${dir.path}/zahra_admin_report_${DateTime.now().millisecondsSinceEpoch}.csv');
+      await file.writeAsString('\\uFEFF${b.toString()}', encoding: utf8);
       await Share.shareXFiles([XFile(file.path, mimeType: 'text/csv')], text: 'Zahra admin report');
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر تصدير التقرير: $e')));
@@ -88,7 +88,7 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
     if (picked != null) setState(() => to = picked);
   }
 
-  String _date(DateTime d) => '\${d.year}-\${d.month.toString().padLeft(2, '0')}-\${d.day.toString().padLeft(2, '0')}';
+  String _date(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -121,9 +121,9 @@ class _AdminBusinessReportsScreenState extends State<AdminBusinessReportsScreen>
               Text(isArabic ? 'الفترة الزمنية' : 'Reporting period', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: chooseFrom, child: Text('\${isArabic ? 'من' : 'From'}: \${_date(from)}'))),
+                Expanded(child: OutlinedButton(onPressed: chooseFrom, child: Text('${isArabic ? 'من' : 'From'}: ${_date(from)}'))),
                 const SizedBox(width: 8),
-                Expanded(child: OutlinedButton(onPressed: chooseTo, child: Text('\${isArabic ? 'إلى' : 'To'}: \${_date(to)}'))),
+                Expanded(child: OutlinedButton(onPressed: chooseTo, child: Text('${isArabic ? 'إلى' : 'To'}: ${_date(to)}'))),
               ]),
               FilledButton.icon(onPressed: load, icon: const Icon(Icons.assessment), label: Text(isArabic ? 'تحديث التقرير' : 'Refresh report')),
               const SizedBox(height: 14),
