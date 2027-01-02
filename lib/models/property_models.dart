@@ -58,6 +58,18 @@ class PropertyModel {
     this.reportCount = 0,
   });
 
+  static List<String> _readStringList(dynamic value) {
+    if (value is List) {
+      return value
+          .where((item) => item != null)
+          .map((item) => item.toString())
+          .where((item) => item.trim().isNotEmpty)
+          .toList();
+    }
+    if (value is String && value.trim().isNotEmpty) return [value.trim()];
+    return <String>[];
+  }
+
   /// توحيد الحقول القديمة والجديدة داخل metadata للعرض والبحث.
   /// بعض السجلات تخزن floor/utilities/amenties كأعمدة مباشرة، بينما
   /// سجلات أخرى تخزنها داخل JSON metadata.
@@ -123,7 +135,7 @@ class PropertyModel {
       street: data['street'] ?? '',
       advertiserType: data['advertiser_type'] ?? 'مالك',
       phone: data['phone'] ?? '',
-      images: data['images'] != null ? List<String>.from(data['images']) : [],
+      images: _readStringList(data['images']),
       video: data['video']?.toString(),
       ownerId: currentUserId,
       companyId: data['company_id']?.toString() ?? data['companyId']?.toString(),
@@ -164,7 +176,7 @@ class PropertyModel {
       street: map['street'] ?? '',
       advertiserType: map['advertiser_type'] ?? '',
       phone: map['phone'] ?? '',
-      images: map['images'] != null ? List<String>.from(map['images']) : [],
+      images: _readStringList(map['images']),
       video: map['video']?.toString(),
       ownerId: map['ownerId']?.toString() ?? map['owner_id']?.toString() ?? '',
       companyId: map['companyId']?.toString() ??
