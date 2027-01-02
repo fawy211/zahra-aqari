@@ -164,12 +164,20 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
 
         if (kIsWeb) {
           final bytes = await XFile(path).readAsBytes();
+          if (bytes.isEmpty) throw Exception('ملف صورة فارغ أو غير صالح');
           await supabase.storage
               .from('property_images')
-              .uploadBinary(fileName, bytes);
+              .uploadBinary(fileName, bytes)
+              .timeout(const Duration(seconds: 90));
         } else {
           final io.File file = io.File(path);
-          await supabase.storage.from('property_images').upload(fileName, file);
+          if (!await file.exists() || await file.length() == 0) {
+            throw Exception('ملف الصورة غير موجود أو فارغ');
+          }
+          await supabase.storage
+              .from('property_images')
+              .upload(fileName, file)
+              .timeout(const Duration(seconds: 90));
         }
 
         uploadedImagePaths.add(fileName);
@@ -189,7 +197,8 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
           final bytes = await XFile(localVideoPath).readAsBytes();
           await supabase.storage
               .from('property_Videos')
-              .uploadBinary(videoName, bytes);
+              .uploadBinary(videoName, bytes)
+              .timeout(const Duration(seconds: 120));
           uploadedVideoPath = videoName;
           uploadedVideoUrl =
               supabase.storage.from('property_Videos').getPublicUrl(videoName);
@@ -199,15 +208,18 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
           // استخدام Isolates أو تشغيل الضغط في الخلفية لمنع تجميد الشاشة
           MediaInfo? mediaInfo;
           try {
+            // Compression plugins can stall on unsupported codecs or large files.
+            // Bound the wait and fall back to the original video instead of
+            // leaving the add-listing screen in a permanent loading state.
             mediaInfo = await VideoCompress.compressVideo(
               videoFile.path,
               quality: VideoQuality.MediumQuality,
               deleteOrigin: false,
               includeAudio: true,
-            );
+            ).timeout(const Duration(seconds: 60));
           } catch (compressError) {
             debugPrint(
-                "فشل ضغط الفيديو، سيتم رفع الفيديو الأصلي: $compressError");
+                "فشل أو تجاوز ضغط الفيديو المهلة؛ سيتم رفع الملف الأصلي: $compressError");
           }
 
           final io.File fileToUpload =
@@ -220,7 +232,8 @@ class PropertyNotifier extends StateNotifier<PropertyState> {
 
           await supabase.storage
               .from('property_Videos')
-              .upload(videoName, fileToUpload);
+              .upload(videoName, fileToUpload)
+              .timeout(const Duration(seconds: 120));
           uploadedVideoPath = videoName;
 
           uploadedVideoUrl =
