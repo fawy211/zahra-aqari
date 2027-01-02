@@ -62,9 +62,19 @@ class _EditPropertyScreenState extends State<EditPropertyScreen> {
         p.type.contains('زراعية') || p.type.contains('اراض زراعية');
   }
 
+  bool _controllersInitialized = false;
+
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controllersInitialized) return;
+    _controllersInitialized = true;
+
     final p = widget.property;
     final isAgricultural = p.categoryCode == 'agricultural' ||
         p.categoryCode.toString().contains('زراعي') ||
