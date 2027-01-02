@@ -135,13 +135,6 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   final keyword = filters['keyword']?.toString().trim() ?? '';
   if (keyword.isNotEmpty) query = query.ilike('title', '%$keyword%');
 
-  final selectedAmenities = filters['amenities'];
-  if (selectedAmenities is List && selectedAmenities.isNotEmpty) {
-    final values = selectedAmenities.map((value) => value.toString().trim())
-        .where((value) => value.isNotEmpty).toList();
-    if (values.isNotEmpty) query = query.contains('amenties', values);
-  }
-
   // Database rows may use legacy English finishing values.
   final selectedFinishing = filters['finishing']?.toString().trim() ?? '';
   if (selectedFinishing.isNotEmpty) {
