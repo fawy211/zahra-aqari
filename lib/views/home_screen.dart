@@ -104,7 +104,7 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   // Extended property fields are stored in JSON metadata, not top-level columns.
   final selectedRooms = filters['rooms']?.toString().trim() ?? '';
   if (selectedRooms.isNotEmpty) {
-    query = query.contains('metadata', {'rooms': selectedRooms});
+    query = query.eq('rooms', selectedRooms);
   }
 
   final selectedFloors = filters['floor'];
@@ -114,7 +114,7 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
           ? const <String>[]
           : <String>[selectedFloors.toString().trim()]);
   if (floorValues.isNotEmpty) {
-    query = query.contains('metadata', {'floor': floorValues.toList()});
+    query = query.contains('floor', floorValues.toList());
   }
   final floorOverTen = filters['floor_over_10']?.toString().trim() ?? '';
   if (floorValues.contains('more_than_10') && floorOverTen.isNotEmpty) {
@@ -128,11 +128,11 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   if (selectedUtilities is List && selectedUtilities.isNotEmpty) {
     final values = selectedUtilities.map((value) => value.toString().trim())
         .where((value) => value.isNotEmpty).toList();
-    if (values.isNotEmpty) query = query.contains('metadata', {'utilities': values});
+    if (values.isNotEmpty) query = query.contains('utilities', values);
   }
   for (final field in const ['agricultural_activity', 'soil_type', 'irrigation_system']) {
     final value = filters[field]?.toString().trim() ?? '';
-    if (value.isNotEmpty) query = query.contains('metadata', {field: value});
+    if (value.isNotEmpty) query = query.eq(field, value);
   }
   final selectedAreaUnit = filters['area_unit']?.toString().trim() ?? '';
   if (selectedAreaUnit.isNotEmpty) {
@@ -140,7 +140,7 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   }
   final selectedContactMethod = filters['contact_method']?.toString().trim() ?? '';
   if (selectedContactMethod.isNotEmpty) {
-    query = query.contains('metadata', {'contact_method': selectedContactMethod});
+    query = query.eq('contact_method', selectedContactMethod);
   }
   final selectedStreet = filters['street']?.toString().trim() ?? '';
   if (selectedStreet.isNotEmpty) query = query.ilike('street', '%$selectedStreet%');
@@ -151,7 +151,7 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   if (selectedAmenities is List && selectedAmenities.isNotEmpty) {
     final values = selectedAmenities.map((value) => value.toString().trim())
         .where((value) => value.isNotEmpty).toList();
-    if (values.isNotEmpty) query = query.contains('metadata', {'amenties': values});
+    if (values.isNotEmpty) query = query.contains('amenties', values);
   }
 
   // Database rows may use legacy English finishing values.
