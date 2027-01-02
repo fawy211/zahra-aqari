@@ -226,6 +226,7 @@ class PropertyService {
         'floor', 'rooms', 'utilities', 'amenties', 'amenities',
         'bathrooms', 'agricultural_activity', 'soil_type',
         'irrigation_system', 'area_unit', 'floor_over_10',
+        'contact_method', 'is_furnished',
       ]) {
         if (updatedData.containsKey(key)) {
           metadata[key] = updatedData[key];
