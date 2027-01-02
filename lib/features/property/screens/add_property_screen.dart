@@ -297,6 +297,9 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
           'عدد الغرف': _selectedRooms,
         },
         if (_selectedFloors.isNotEmpty) ...{
+          // Keep the canonical key aligned with the properties.floor column;
+          // retain the legacy alias for older app versions.
+          'floor': _selectedFloors,
           'floors': _selectedFloors,
           'الطوابق': _selectedFloors,
         },
