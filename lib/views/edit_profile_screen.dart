@@ -229,10 +229,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ImageProvider? avatarImage = _selectedImageFile != null
-        ? FileImage(_selectedImageFile!)
+    final ImageProvider<Object>? avatarImage = _selectedImageFile != null
+        ? FileImage(_selectedImageFile!) as ImageProvider<Object>
         : (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty
-            ? NetworkImage(_currentAvatarUrl!)
+            ? NetworkImage(_currentAvatarUrl!) as ImageProvider<Object>
             : null);
     final profileTypes = [
       widget.userData['user_type'],
