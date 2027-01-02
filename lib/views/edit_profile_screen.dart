@@ -173,10 +173,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           updateData['company_name'] = _companyNameController.text.trim();
         }
 
+        // Upsert also repairs older accounts that authenticated successfully
+        // but never received a profiles row during registration.
         final updatedProfile = await supabase
             .from('profiles')
-            .update(updateData)
-            .eq('id', user.id)
+            .upsert({
+              ...updateData,
+              'id': user.id,
+              if (user.email != null) 'email': user.email,
+            }, onConflict: 'id')
             .select('id')
             .maybeSingle();
 
@@ -348,9 +353,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ? "اسم المكتب العقاري"
                     : "اسم الشركة العقارية",
                 icon: Icons.business_outlined,
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'يرجى إدخال اسم المكتب أو الشركة'
-                    : null,
+                // Organization details are optional; only name, email and
+                // phone are core profile fields.
               ),
             ],
             const SizedBox(height: 16),
@@ -361,7 +365,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               type: TextInputType.phone,
               validator: (v) {
                 final phone = (v ?? '').trim();
-                if (phone.isNotEmpty && phone.replaceAll(RegExp(r'[^0-9+]'), '').length < 8) {
+                if (phone.isEmpty) return 'يرجى إدخال رقم الهاتف';
+                if (phone.replaceAll(RegExp(r'[^0-9+]'), '').length < 8) {
                   return 'يرجى إدخال رقم هاتف صحيح';
                 }
                 return null;
