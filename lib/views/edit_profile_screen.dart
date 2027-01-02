@@ -229,6 +229,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ImageProvider? avatarImage = _selectedImageFile != null
+        ? FileImage(_selectedImageFile!)
+        : (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty
+            ? NetworkImage(_currentAvatarUrl!)
+            : null);
     final profileTypes = [
       widget.userData['user_type'],
       widget.userData['account_type'],
@@ -271,17 +276,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   CircleAvatar(
                     radius: 50,
                     backgroundColor: Colors.grey.shade200,
-                    backgroundImage: _selectedImageFile != null
-                        ? FileImage(_selectedImageFile!) as ImageProvider
-                        : (_currentAvatarUrl != null &&
-                                _currentAvatarUrl!.isNotEmpty
-                            ? NetworkImage(_currentAvatarUrl!) as ImageProvider
-                            : null),
-                    onBackgroundImageError: (_, __) {
-                      if (mounted && _currentAvatarUrl != null) {
-                        setState(() => _currentAvatarUrl = null);
-                      }
-                    },
+                    backgroundImage: avatarImage,
+                    onBackgroundImageError: avatarImage == null
+                        ? null
+                        : (_, __) {
+                            if (mounted && _currentAvatarUrl != null) {
+                              setState(() => _currentAvatarUrl = null);
+                            }
+                          },
                     child: (_selectedImageFile == null &&
                             (_currentAvatarUrl == null ||
                                 _currentAvatarUrl!.isEmpty))
