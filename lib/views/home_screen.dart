@@ -101,47 +101,35 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
     query = query.eq('type', selectedType);
   }
 
-  // Extended property fields are stored in JSON metadata, not top-level columns.
+  // Category-specific fields are written by AddPropertyScreen into JSONB
+  // metadata. Do not send them as SQL columns: most are not physical columns.
   final selectedRooms = filters['rooms']?.toString().trim() ?? '';
-  if (selectedRooms.isNotEmpty) {
-    query = query.eq('rooms', selectedRooms);
-  }
-
-  final selectedFloors = filters['floor'];
-  final floorValues = selectedFloors is List
-      ? selectedFloors.map((value) => value.toString().trim()).where((value) => value.isNotEmpty)
-      : (selectedFloors == null || selectedFloors.toString().trim().isEmpty
-          ? const <String>[]
-          : <String>[selectedFloors.toString().trim()]);
-  if (floorValues.isNotEmpty) {
-    query = query.contains('floor', floorValues.toList());
-  }
+  final selectedFloorsRaw = filters['floor'];
+  final selectedFloors = selectedFloorsRaw is List
+      ? selectedFloorsRaw.map((value) => value.toString().trim())
+          .where((value) => value.isNotEmpty).toSet()
+      : (selectedFloorsRaw == null || selectedFloorsRaw.toString().trim().isEmpty
+          ? <String>{}
+          : <String>{selectedFloorsRaw.toString().trim()});
   final floorOverTen = filters['floor_over_10']?.toString().trim() ?? '';
-  if (floorValues.contains('more_than_10') && floorOverTen.isNotEmpty) {
-    final floorNumber = int.tryParse(floorOverTen);
-    if (floorNumber != null && floorNumber > 10) {
-      query = query.contains('metadata', {'floor_over_10': floorNumber});
-    }
-  }
-
-  final selectedUtilities = filters['utilities'];
-  if (selectedUtilities is List && selectedUtilities.isNotEmpty) {
-    final values = selectedUtilities.map((value) => value.toString().trim())
-        .where((value) => value.isNotEmpty).toList();
-    if (values.isNotEmpty) query = query.contains('utilities', values);
-  }
-  for (final field in const ['agricultural_activity', 'soil_type', 'irrigation_system']) {
-    final value = filters[field]?.toString().trim() ?? '';
-    if (value.isNotEmpty) query = query.eq(field, value);
-  }
-  final selectedAreaUnit = filters['area_unit']?.toString().trim() ?? '';
-  if (selectedAreaUnit.isNotEmpty) {
-    query = query.contains('metadata', {'area_unit': selectedAreaUnit});
-  }
-  final selectedContactMethod = filters['contact_method']?.toString().trim() ?? '';
-  if (selectedContactMethod.isNotEmpty) {
-    query = query.eq('contact_method', selectedContactMethod);
-  }
+  final selectedUtilitiesRaw = filters['utilities'];
+  final selectedUtilities = selectedUtilitiesRaw is List
+      ? selectedUtilitiesRaw.map((value) => value.toString().trim())
+          .where((value) => value.isNotEmpty).toSet()
+      : <String>{};
+  final selectedAmenitiesRaw = filters['amenities'];
+  final selectedAmenities = selectedAmenitiesRaw is List
+      ? selectedAmenitiesRaw.map((value) => value.toString().trim())
+          .where((value) => value.isNotEmpty).toSet()
+      : <String>{};
+  final metadataExactFilters = <String, String>{
+    for (final field in const [
+      'agricultural_activity', 'soil_type', 'irrigation_system',
+      'area_unit', 'contact_method',
+    ])
+      if (filters[field]?.toString().trim().isNotEmpty == true)
+        field: filters[field].toString().trim(),
+  };
   final selectedStreet = filters['street']?.toString().trim() ?? '';
   if (selectedStreet.isNotEmpty) query = query.ilike('street', '%$selectedStreet%');
   final keyword = filters['keyword']?.toString().trim() ?? '';
@@ -226,8 +214,43 @@ final filteredPropertiesProvider = FutureProvider.autoDispose
   final sort = sortOptions[params.sortFilter] ?? sortOptions['الأحدث']!;
   final orderedQuery = query.order(sort.$1, ascending: sort.$2);
 
-  final response = await orderedQuery.limit(100);
-  return (response as List).map((doc) => PropertyModel.fromMap(doc)).toList();
+  final response = await orderedQuery.limit(1000);
+  var properties = (response as List)
+      .map((doc) => PropertyModel.fromMap(Map<String, dynamic>.from(doc)))
+      .toList();
+
+  // Apply metadata-backed filters locally, using the exact keys persisted by
+  // AddPropertyScreen. This avoids PostgREST errors for nonexistent columns.
+  bool intersectsMetadataList(dynamic raw, Set<String> selected) {
+    if (selected.isEmpty) return true;
+    final values = raw is List
+        ? raw.map((value) => value.toString()).toSet()
+        : (raw == null ? <String>{} : <String>{raw.toString()});
+    return selected.any(values.contains);
+  }
+
+  properties = properties.where((property) {
+    final metadata = property.metadata;
+    if (selectedRooms.isNotEmpty &&
+        metadata['rooms']?.toString().trim() != selectedRooms) return false;
+    if (!intersectsMetadataList(metadata['floor'] ?? metadata['floors'], selectedFloors)) {
+      return false;
+    }
+    if (selectedFloors.contains('more_than_10') && floorOverTen.isNotEmpty) {
+      final requestedFloor = int.tryParse(floorOverTen);
+      final storedFloor = int.tryParse(metadata['floor_over_10']?.toString() ?? '');
+      if (requestedFloor == null || storedFloor != requestedFloor) return false;
+    }
+    if (!intersectsMetadataList(metadata['utilities'], selectedUtilities)) return false;
+    if (!intersectsMetadataList(
+        metadata['amenties'] ?? metadata['amenities'], selectedAmenities)) return false;
+    for (final entry in metadataExactFilters.entries) {
+      if (metadata[entry.key]?.toString().trim() != entry.value) return false;
+    }
+    return true;
+  }).toList();
+
+  return properties;
 });
 
 // -----------------------------------------------------------------------------
